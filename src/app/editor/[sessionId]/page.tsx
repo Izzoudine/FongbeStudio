@@ -11,6 +11,43 @@ import { useToast } from "@/components/Toast";
 
 type Params = Promise<{ sessionId: string }>;
 
+function LoadingStep({ label, state }: { label: string; state: "pending" | "active" | "done" }) {
+  return (
+    <li className="flex items-center gap-3 text-sm">
+      <span
+        aria-hidden
+        className={
+          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] " +
+          (state === "done"
+            ? "border-accent bg-accent text-black"
+            : state === "active"
+            ? "border-accent text-accent"
+            : "border-border text-muted")
+        }
+      >
+        {state === "done" ? (
+          "✓"
+        ) : state === "active" ? (
+          <span className="h-2.5 w-2.5 animate-ping rounded-full bg-accent" />
+        ) : (
+          "•"
+        )}
+      </span>
+      <span
+        className={
+          state === "done"
+            ? "text-muted line-through"
+            : state === "active"
+            ? "font-medium"
+            : "text-muted"
+        }
+      >
+        {label}
+      </span>
+    </li>
+  );
+}
+
 export default function EditorPage({ params }: { params: Params }) {
   const { sessionId } = use(params);
   const { push } = useToast();
@@ -173,15 +210,39 @@ export default function EditorPage({ params }: { params: Params }) {
         <div
           role="status"
           aria-live="polite"
-          className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-bg/90 backdrop-blur-sm"
+          className="absolute inset-0 z-50 flex items-center justify-center bg-bg/80 backdrop-blur-md"
         >
-          <div
-            className="h-12 w-12 animate-spin rounded-full border-4 border-border border-t-accent"
-            aria-hidden
-          />
-          <p className="text-sm text-muted">
-            {chapter === null ? "Chargement du chapitre…" : "Préparation de la forme d'onde…"}
-          </p>
+          <div className="w-[min(420px,90vw)] rounded-2xl border border-border bg-panel/95 p-7 shadow-2xl">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="text-2xl" aria-hidden>📖</span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold">
+                  {chapter?.title ?? "Préparation du chapitre"}
+                </div>
+                <div className="text-xs text-muted">Studio Fongbe</div>
+              </div>
+            </div>
+
+            <ol className="space-y-3">
+              <LoadingStep
+                label="Téléchargement du texte & de l'audio"
+                state={chapter === null ? "active" : "done"}
+              />
+              <LoadingStep
+                label="Préparation de la forme d'onde"
+                state={chapter === null ? "pending" : duration > 0 ? "done" : "active"}
+              />
+            </ol>
+
+            <div className="mt-5 h-1 overflow-hidden rounded-full bg-panel2">
+              <div
+                className="h-full bg-accent transition-[width] duration-500 ease-out"
+                style={{
+                  width: chapter === null ? "35%" : duration > 0 ? "100%" : "75%",
+                }}
+              />
+            </div>
+          </div>
         </div>
       )}
       <header className="flex items-center justify-between border-b border-border bg-panel px-5 py-3">
