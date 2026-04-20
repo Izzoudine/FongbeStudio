@@ -174,7 +174,20 @@ export default function EditorPage({ params }: { params: Params }) {
         if (s.status === "ready") {
           const urls = api.exportUrls(sessionId);
           push("Export prêt — téléchargement…", "ok");
-          window.open(urls.bundle, "_blank");
+          const res = await fetch(urls.bundle);
+          if (!res.ok) {
+            push(`Téléchargement échoué: ${res.status}`, "err");
+            return;
+          }
+          const blob = await res.blob();
+          const href = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = href;
+          a.download = `${chapter?.book ?? "dataset"}_${chapter?.chapter ?? ""}_dataset.zip`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(href), 1000);
           return;
         }
         if (s.status === "failed") {
