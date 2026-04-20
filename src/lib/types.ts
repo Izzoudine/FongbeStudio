@@ -1,7 +1,10 @@
+export type Testament = "OT" | "NT";
+
 export type CatalogEntry = {
   code: string;
   name: string;
   chapters: number;
+  testament: Testament;
 };
 
 export type ChapterStatus = "pending" | "warming" | "ready" | "failed";

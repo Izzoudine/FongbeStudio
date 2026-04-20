@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import type { CatalogEntry } from "@/lib/types";
+import type { CatalogEntry, Testament } from "@/lib/types";
 
 export function Picker() {
   const [catalog, setCatalog] = useState<CatalogEntry[]>([]);
+  const [testament, setTestament] = useState<Testament>("OT");
   const [book, setBook] = useState<string>("");
   const [chapter, setChapter] = useState<number>(1);
   const [loading, setLoading] = useState(false);
@@ -15,11 +16,23 @@ export function Picker() {
   useEffect(() => {
     api.getCatalog().then((c) => {
       setCatalog(c);
-      if (c.length) setBook(c[0].code);
     }).catch((e) => setMsg({ text: `Catalogue indisponible: ${e.message}`, level: "err" }));
   }, []);
 
-  const currentBook = catalog.find((b) => b.code === book);
+  const filteredBooks = useMemo(
+    () => catalog.filter((b) => b.testament === testament),
+    [catalog, testament],
+  );
+
+  useEffect(() => {
+    if (filteredBooks.length === 0) return;
+    if (!filteredBooks.some((b) => b.code === book)) {
+      setBook(filteredBooks[0].code);
+      setChapter(1);
+    }
+  }, [filteredBooks, book]);
+
+  const currentBook = filteredBooks.find((b) => b.code === book);
 
   async function openEditor() {
     if (!book || !chapter) return;
@@ -54,16 +67,35 @@ export function Picker() {
         téléchargera en arrière-plan (3–10 s).
       </p>
 
+      <div role="tablist" className="inline-flex rounded-md border border-border overflow-hidden mb-3">
+        {(["OT", "NT"] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={testament === t}
+            onClick={() => setTestament(t)}
+            className={`px-4 py-1.5 text-sm ${
+              testament === t
+                ? "bg-accent text-black font-semibold"
+                : "bg-transparent text-muted hover:bg-panel2"
+            }`}
+          >
+            {t === "OT" ? "Ancien Testament" : "Nouveau Testament"}
+          </button>
+        ))}
+      </div>
+
       <div className="flex gap-3 my-4">
         <label className="flex-1 flex flex-col gap-1.5">
-          <span className="text-sm">Livre</span>
+          <span className="text-sm">Livre ({filteredBooks.length})</span>
           <select
             aria-label="book"
             value={book}
             onChange={(e) => { setBook(e.target.value); setChapter(1); }}
             className="rounded border border-border bg-panel2 px-2.5 py-2 text-sm"
           >
-            {catalog.map((b) => (
+            {filteredBooks.map((b) => (
               <option key={b.code} value={b.code}>{b.code} — {b.name}</option>
             ))}
           </select>
