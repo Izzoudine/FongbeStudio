@@ -167,8 +167,25 @@ export default function EditorPage({ params }: { params: Params }) {
     autosave.state === "saving" || autosave.state === "dirty" ? "text-warn" :
     "text-muted";
 
+  const isReady = chapter !== null && duration > 0;
+
   return (
-    <main className="h-screen flex flex-col">
+    <main className="h-screen flex flex-col relative">
+      {!isReady && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-bg/90 backdrop-blur-sm"
+        >
+          <div
+            className="h-12 w-12 animate-spin rounded-full border-4 border-border border-t-accent"
+            aria-hidden
+          />
+          <p className="text-sm text-muted">
+            {chapter === null ? "Chargement du chapitre…" : "Préparation de la forme d'onde…"}
+          </p>
+        </div>
+      )}
       <header className="flex items-center justify-between border-b border-border bg-panel px-5 py-3">
         <h1 className="text-base font-semibold m-0">
           📖 {chapter?.title ?? "Chargement…"}
