@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const BACKEND = process.env.BACKEND_URL ?? "https://46-101-129-231.sslip.io";
+const BACKEND = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
 const config: NextConfig = {
   reactStrictMode: true,
