@@ -58,6 +58,7 @@ export const api = {
 
   exportUrls(id: string) {
     return {
+      bundle: `/api/session/${id}/export/bundle.zip`,
       audio: `/api/session/${id}/export/audio.zip`,
       text: `/api/session/${id}/export/text.zip`,
       manifest: `/api/session/${id}/export/manifest.json`,

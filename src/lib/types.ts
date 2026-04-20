@@ -58,6 +58,7 @@ export type ExportStatus = {
   id: number;
   session_id: string;
   status: "pending" | "running" | "ready" | "failed";
+  bundle_zip_path: string | null;
   audio_zip_path: string | null;
   text_zip_path: string | null;
   manifest_path: string | null;

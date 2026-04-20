@@ -137,9 +137,7 @@ export default function EditorPage({ params }: { params: Params }) {
         if (s.status === "ready") {
           const urls = api.exportUrls(sessionId);
           push("Export prêt — téléchargement…", "ok");
-          window.open(urls.audio, "_blank");
-          setTimeout(() => window.open(urls.text, "_blank"), 400);
-          setTimeout(() => window.open(urls.manifest, "_blank"), 800);
+          window.open(urls.bundle, "_blank");
           return;
         }
         if (s.status === "failed") {
