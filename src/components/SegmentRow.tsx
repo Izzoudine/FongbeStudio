@@ -1,0 +1,50 @@
+"use client";
+import { fmtMs } from "@/lib/format";
+import type { Segment } from "@/lib/types";
+
+type Props = {
+  segment: Segment;
+  onPlay: (seg: Segment) => void;
+  onTextChange: (text: string) => void;
+  onDelete: () => void;
+};
+
+export function SegmentRow({ segment, onPlay, onTextChange, onDelete }: Props) {
+  return (
+    <div
+      data-testid="segment-row"
+      data-idx={segment.idx}
+      className="grid grid-cols-[40px_150px_1fr_40px] items-start gap-3 rounded-md border border-border bg-panel p-2.5 mb-2"
+    >
+      <div className="font-mono text-muted pt-2" aria-label="segment-index">
+        #{String(segment.idx).padStart(3, "0")}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onPlay(segment)}
+        className="font-mono text-xs text-accent hover:text-accent2 pt-2 text-left"
+        title="Lire depuis ce segment"
+      >
+        {fmtMs(segment.start_ms)} → {fmtMs(segment.end_ms)}
+      </button>
+
+      <textarea
+        aria-label={`segment-${segment.idx}-text`}
+        placeholder="Coller le texte correspondant…"
+        value={segment.text}
+        onChange={(e) => onTextChange(e.target.value)}
+        className="w-full min-h-[48px] resize-y rounded border border-border bg-panel2 px-2 py-1.5 text-sm leading-snug font-sans outline-none focus:border-accent"
+      />
+
+      <button
+        type="button"
+        onClick={onDelete}
+        aria-label="delete-segment"
+        className="text-muted hover:text-err text-lg px-1"
+      >
+        ×
+      </button>
+    </div>
+  );
+}

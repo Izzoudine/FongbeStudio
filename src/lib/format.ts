@@ -1,0 +1,55 @@
+/**
+ * Convert milliseconds to "M:SS.mmm" (minute + zero-padded seconds + milliseconds).
+ */
+export function fmtMs(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return "0:00.000";
+  const total_s = ms / 1000;
+  const m = Math.floor(total_s / 60);
+  const s = total_s - m * 60;
+  return `${m}:${s.toFixed(3).padStart(6, "0")}`;
+}
+
+/**
+ * Rebuild contiguous 1-based indices after sorting segments by start_ms.
+ */
+export function reindex<T extends { idx: number; start_ms: number }>(segments: T[]): T[] {
+  const sorted = [...segments].sort((a, b) => a.start_ms - b.start_ms);
+  sorted.forEach((s, i) => (s.idx = i + 1));
+  return sorted;
+}
+
+/**
+ * Split a segment list at the given timestamp (ms). Contract:
+ * - If a segment contains `t`, it is split into [start,t] and [t,end]; the
+ *   original text stays on the first half, the second half starts empty.
+ * - Otherwise a new segment [lastEnd, t] is appended (or [0, t] if empty).
+ * - Refuses to split at t <= 0 or t >= duration, or at a boundary that would
+ *   create a zero-length segment. Returns the *same* array reference on refuse.
+ */
+export function splitAt<T extends { idx: number; start_ms: number; end_ms: number; text: string }>(
+  segments: T[],
+  t_ms: number,
+  duration_ms: number,
+  make: (start_ms: number, end_ms: number, text: string) => T
+): { segments: T[]; changed: boolean; reason?: string } {
+  if (t_ms <= 0 || t_ms >= duration_ms) {
+    return { segments, changed: false, reason: "cursor out of range" };
+  }
+
+  const inside = segments.find((s) => s.start_ms < t_ms && t_ms < s.end_ms);
+  if (inside) {
+    const originalEnd = inside.end_ms;
+    inside.end_ms = t_ms;
+    const tail = make(t_ms, originalEnd, "");
+    const next = reindex([...segments, tail]);
+    return { segments: next, changed: true };
+  }
+
+  const lastEnd = segments.reduce((m, s) => Math.max(m, s.end_ms), 0);
+  if (t_ms <= lastEnd) {
+    return { segments, changed: false, reason: "cursor must be after the last segment" };
+  }
+  const tail = make(lastEnd, t_ms, "");
+  const next = reindex([...segments, tail]);
+  return { segments: next, changed: true };
+}
