@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import type { Testament, TestamentAnalysis, WarmStatus } from "@/lib/types";
+import type { AnalysisResponse, Testament, TestamentAnalysis, WarmStatus } from "@/lib/types";
 
 const NASAL_RULES = [
   { vowel: "an", example: "san" },
@@ -9,16 +9,15 @@ const NASAL_RULES = [
   { vowel: "in", example: "min" },
   { vowel: "ɔn", example: "tɔn" },
   { vowel: "un", example: "tun" },
-  { vowel: "en", example: "(rare)" },
 ];
 
 const SYLLABLE_PATTERNS = [
-  { shape: "V",   example: "ɔ",     label: "voyelle seule" },
-  { shape: "CV",  example: "ma",    label: "consonne + voyelle (majoritaire)" },
-  { shape: "CVN", example: "gbɛ̀n",  label: "consonne + voyelle + nasale" },
-  { shape: "CCV", example: "kpa",   label: "digraphe (kp, gb, ny) + voyelle" },
-  { shape: "CCVN",example: "gban",  label: "digraphe + voyelle + nasale" },
-  { shape: "VN",  example: "an",    label: "voyelle + nasale (initial)" },
+  { shape: "V",   example: "ɔ",     label: "voyelle orale seule" },
+  { shape: "Ṽ",   example: "an",    label: "voyelle nasale seule (écrite V+n)" },
+  { shape: "CV",  example: "ma",    label: "consonne + voyelle — forme majoritaire" },
+  { shape: "CṼ",  example: "gbɛn",  label: "consonne + voyelle nasale" },
+  { shape: "CCV", example: "kwa",   label: "cluster (C + glide/liquide w, y, l, r) + voyelle" },
+  { shape: "CCṼ", example: "kwan",  label: "cluster + voyelle nasale" },
 ];
 
 function fmtDuration(ms: number): string {
@@ -52,29 +51,28 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 
 export function Analysis() {
   const [testament, setTestament] = useState<Testament>("OT");
-  const [data, setData] = useState<TestamentAnalysis | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [both, setBoth] = useState<AnalysisResponse | null>(null);
+  const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warm, setWarm] = useState<WarmStatus | null>(null);
   const [starting, setStarting] = useState(false);
 
+  const data: TestamentAnalysis | null = useMemo(
+    () => (both ? both[testament] : null),
+    [both, testament]
+  );
+
   const reloadAnalysis = useCallback(() => {
-    setLoading(true);
+    setUpdating(true);
     setError(null);
-    api.getAnalysisByTestament(testament)
-      .then((d) => { setData(d); setLoading(false); })
-      .catch((e) => { setError(e.message); setLoading(false); });
-  }, [testament]);
+    api.getAnalysis()
+      .then((d) => { setBoth(d); setUpdating(false); })
+      .catch((e) => { setError(e.message); setUpdating(false); });
+  }, []);
 
   useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setError(null);
-    api.getAnalysisByTestament(testament)
-      .then((d) => { if (alive) { setData(d); setLoading(false); } })
-      .catch((e) => { if (alive) { setError(e.message); setLoading(false); } });
-    return () => { alive = false; };
-  }, [testament]);
+    reloadAnalysis();
+  }, [reloadAnalysis]);
 
   // Poll warmer status every 3s; refresh analysis when it finishes.
   useEffect(() => {
@@ -211,7 +209,8 @@ export function Analysis() {
             </button>
           ))}
         </div>
-        {loading && <span className="text-xs text-muted">Chargement…</span>}
+        {!both && updating && <span className="text-xs text-muted">Chargement…</span>}
+        {both && updating && <span className="text-xs text-muted">Mise à jour…</span>}
         {error && <span className="text-xs text-err">{error}</span>}
       </div>
 

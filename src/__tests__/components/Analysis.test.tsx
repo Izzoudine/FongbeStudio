@@ -14,7 +14,7 @@ const otSample: TestamentAnalysis = {
   unique_letter_count: 22,
   unique_letters: ["a", "b", "c", "e", "ɛ", "g", "i", "k", "m", "n"],
   top_chars: [["a", 1200], ["n", 830], ["ɛ", 420]],
-  syllable_shapes: [["CV", 600], ["CVN", 120], ["V", 40]],
+  syllable_shapes: [["CV", 600], ["CṼ", 120], ["V", 40]],
   top_syllables: [["ma", 80], ["gbɛ", 45], ["kpan", 20]],
   nasal_vowels: [["an", 60], ["ɛn", 35], ["in", 25]],
   normalization: {
@@ -57,9 +57,7 @@ const idleWarm = {
 };
 
 beforeEach(() => {
-  vi.spyOn(api, "getAnalysisByTestament").mockImplementation((t) =>
-    Promise.resolve(t === "OT" ? otSample : ntSample)
-  );
+  vi.spyOn(api, "getAnalysis").mockResolvedValue({ OT: otSample, NT: ntSample });
   vi.spyOn(api, "warmAllStatus").mockResolvedValue(idleWarm);
   vi.spyOn(api, "warmAll").mockResolvedValue({ running: true, message: "Warm started" });
 });
@@ -77,14 +75,17 @@ describe("<Analysis />", () => {
     expect(screen.getByText("22")).toBeInTheDocument();                       // unique letters
   });
 
-  it("switches to the NT analysis when the tab is clicked", async () => {
+  it("switches to the NT analysis instantly without a second fetch", async () => {
     render(<Analysis />);
     await waitFor(() => screen.getByText("Bǐbɛ́mɛ"));
+
+    const callsBefore = (api.getAnalysis as ReturnType<typeof vi.fn>).mock.calls.length;
 
     fireEvent.click(screen.getByRole("tab", { name: /Nouveau Testament/ }));
 
     await waitFor(() => expect(screen.getByText("Matie")).toBeInTheDocument());
-    expect(api.getAnalysisByTestament).toHaveBeenCalledWith("NT");
+    // Tab switch should be a pure useMemo swap — no new fetch.
+    expect((api.getAnalysis as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callsBefore);
   });
 
   it("renders the nasal-vowel rules with occurrence counts", async () => {
@@ -98,7 +99,7 @@ describe("<Analysis />", () => {
   it("renders all six canonical syllable shapes in the patterns table", async () => {
     render(<Analysis />);
     await waitFor(() => screen.getByText(/Patrons syllabiques/));
-    for (const shape of ["V", "CV", "CVN", "CCV", "CCVN", "VN"]) {
+    for (const shape of ["V", "Ṽ", "CV", "CṼ", "CCV", "CCṼ"]) {
       expect(screen.getAllByText(shape).length).toBeGreaterThan(0);
     }
   });
@@ -124,13 +125,14 @@ describe("<Analysis />", () => {
   });
 
   it("shows an empty-state message when no chapters are cached", async () => {
-    vi.spyOn(api, "getAnalysisByTestament").mockResolvedValue({
+    const empty: TestamentAnalysis = {
       ...otSample,
       books: [],
       total_chapters: 0,
       total_audio_ms: 0,
       total_text_chars: 0,
-    });
+    };
+    vi.spyOn(api, "getAnalysis").mockResolvedValue({ OT: empty, NT: empty });
     render(<Analysis />);
     await waitFor(() =>
       expect(screen.getByText(/Aucun chapitre de ce testament/)).toBeInTheDocument()
@@ -138,7 +140,7 @@ describe("<Analysis />", () => {
   });
 
   it("displays the error message when the API rejects", async () => {
-    vi.spyOn(api, "getAnalysisByTestament").mockRejectedValue(new Error("backend down"));
+    vi.spyOn(api, "getAnalysis").mockRejectedValue(new Error("backend down"));
     render(<Analysis />);
     await waitFor(() => expect(screen.getByText("backend down")).toBeInTheDocument());
   });
