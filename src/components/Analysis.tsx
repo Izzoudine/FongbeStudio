@@ -386,6 +386,21 @@ export function Analysis() {
               </div>
             </div>
 
+            {data.normalization.lookalikes.length > 0 && (
+              <div className="mb-4">
+                <div className="text-xs uppercase text-muted mb-1.5">
+                  Caractères sosies à normaliser (présents dans le texte sous une forme Unicode non-FON13)
+                </div>
+                <div className="flex flex-wrap gap-1.5 font-mono text-sm">
+                  {data.normalization.lookalikes.map((l) => (
+                    <span key={l} className="rounded border border-warn/40 bg-warn/10 px-2 py-0.5 text-warn">
+                      {l}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {data.normalization.non_fongbe_letters.length > 0 && (
               <div className="mb-4">
                 <div className="text-xs uppercase text-muted mb-1.5">Lettres hors inventaire fongbe</div>

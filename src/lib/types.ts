@@ -79,6 +79,7 @@ export type NormalizationReport = {
   has_tonal_marks: boolean;
   usable_directly: boolean;
   non_fongbe_letters: string[];
+  lookalikes: string[];
   recommendations: string[];
 };
 

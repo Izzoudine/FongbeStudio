@@ -22,6 +22,7 @@ const otSample: TestamentAnalysis = {
     has_tonal_marks: true,
     usable_directly: true,
     non_fongbe_letters: [],
+    lookalikes: [],
     recommendations: ["Texte directement utilisable."],
   },
 };
@@ -37,6 +38,7 @@ const ntSample: TestamentAnalysis = {
     has_tonal_marks: true,
     usable_directly: false,
     non_fongbe_letters: ["q"],
+    lookalikes: [],
     recommendations: [
       "Appliquer la normalisation Unicode NFC avant l'entraînement.",
       "Filtrer ou translittérer les caractères non-fongbe: q",
@@ -109,6 +111,22 @@ describe("<Analysis />", () => {
     await waitFor(() => expect(screen.getByText(/Utilisable tel quel/)).toBeInTheDocument());
     // Both "Déjà NFC" and "Utilisable tel quel" read "Oui" here.
     expect(screen.getAllByText("Oui").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("surfaces the lookalike-characters section when đ is present", async () => {
+    const sample: TestamentAnalysis = {
+      ...otSample,
+      normalization: {
+        ...otSample.normalization,
+        lookalikes: ["đ"],
+        usable_directly: false,
+        recommendations: ["Remplacer les caractères sosies par leur équivalent FON13 (đ→ɖ)."],
+      },
+    };
+    vi.spyOn(api, "getAnalysis").mockResolvedValue({ OT: sample, NT: ntSample });
+    render(<Analysis />);
+    await waitFor(() => expect(screen.getByText(/Caractères sosies/)).toBeInTheDocument());
+    expect(screen.getByText("đ")).toBeInTheDocument();
   });
 
   it("surfaces non-fongbe letters and normalization warnings on NT", async () => {
