@@ -1,4 +1,5 @@
 import type {
+  AnalysisResponse,
   CatalogEntry,
   ChapterResponse,
   ChapterStatusResponse,
@@ -6,6 +7,7 @@ import type {
   Segment,
   SessionDetail,
   SessionRow,
+  TestamentAnalysis,
 } from "./types";
 
 const headers = { "Content-Type": "application/json" };
@@ -54,6 +56,14 @@ export const api = {
 
   async exportStatus(id: string): Promise<ExportStatus> {
     return handle(await fetch(`/api/session/${id}/export/status`));
+  },
+
+  async getAnalysis(): Promise<AnalysisResponse> {
+    return handle(await fetch("/api/analysis"));
+  },
+
+  async getAnalysisByTestament(testament: "OT" | "NT"): Promise<TestamentAnalysis> {
+    return handle(await fetch(`/api/analysis/${testament}`));
   },
 
   exportUrls(id: string) {

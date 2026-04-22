@@ -1,0 +1,301 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { api } from "@/lib/api";
+import type { Testament, TestamentAnalysis } from "@/lib/types";
+
+const NASAL_RULES = [
+  { vowel: "an", example: "san" },
+  { vowel: "ɛn", example: "gbɛn" },
+  { vowel: "in", example: "min" },
+  { vowel: "ɔn", example: "tɔn" },
+  { vowel: "un", example: "tun" },
+  { vowel: "en", example: "(rare)" },
+];
+
+const SYLLABLE_PATTERNS = [
+  { shape: "V",   example: "ɔ",     label: "voyelle seule" },
+  { shape: "CV",  example: "ma",    label: "consonne + voyelle (majoritaire)" },
+  { shape: "CVN", example: "gbɛ̀n",  label: "consonne + voyelle + nasale" },
+  { shape: "CCV", example: "kpa",   label: "digraphe (kp, gb, ny) + voyelle" },
+  { shape: "CCVN",example: "gban",  label: "digraphe + voyelle + nasale" },
+  { shape: "VN",  example: "an",    label: "voyelle + nasale (initial)" },
+];
+
+function fmtDuration(ms: number): string {
+  if (ms <= 0) return "0s";
+  const total_s = Math.round(ms / 1000);
+  const h = Math.floor(total_s / 3600);
+  const m = Math.floor((total_s % 3600) / 60);
+  const s = total_s % 60;
+  if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+  if (m > 0) return `${m}m ${String(s).padStart(2, "0")}s`;
+  return `${s}s`;
+}
+
+function Card({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-lg border border-border bg-panel p-4 ${className}`}>
+      <h3 className="mb-3 text-xs uppercase tracking-wider text-muted">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div>
+      <div className="text-muted text-xs">{label}</div>
+      <div className="text-2xl font-semibold tabular-nums">{value}</div>
+    </div>
+  );
+}
+
+export function Analysis() {
+  const [testament, setTestament] = useState<Testament>("OT");
+  const [data, setData] = useState<TestamentAnalysis | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setError(null);
+    api.getAnalysisByTestament(testament)
+      .then((d) => { if (alive) { setData(d); setLoading(false); } })
+      .catch((e) => { if (alive) { setError(e.message); setLoading(false); } });
+    return () => { alive = false; };
+  }, [testament]);
+
+  const charsSorted = useMemo(
+    () => data?.top_chars.slice(0, 40) ?? [],
+    [data]
+  );
+
+  const shapePercent = useMemo(() => {
+    if (!data) return [];
+    const total = data.syllable_shapes.reduce((sum, [, n]) => sum + n, 0) || 1;
+    return data.syllable_shapes.map(([k, v]) => ({ k, v, pct: (v / total) * 100 }));
+  }, [data]);
+
+  return (
+    <div className="mx-auto max-w-6xl p-6 space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <div role="tablist" className="inline-flex rounded-md border border-border overflow-hidden">
+          {(["OT", "NT"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={testament === t}
+              onClick={() => setTestament(t)}
+              className={`px-4 py-2 text-sm ${
+                testament === t
+                  ? "bg-accent text-black font-semibold"
+                  : "bg-transparent text-muted hover:bg-panel2"
+              }`}
+            >
+              {t === "OT" ? "Ancien Testament" : "Nouveau Testament"}
+            </button>
+          ))}
+        </div>
+        {loading && <span className="text-xs text-muted">Chargement…</span>}
+        {error && <span className="text-xs text-err">{error}</span>}
+      </div>
+
+      {data && (
+        <>
+          <Card title="Corpus disponible (chapitres déjà téléchargés)">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              <Stat label="Chapitres" value={data.total_chapters} />
+              <Stat label="Durée audio totale" value={fmtDuration(data.total_audio_ms)} />
+              <Stat label="Caractères de texte" value={data.total_text_chars.toLocaleString("fr-FR")} />
+              <Stat label="Lettres uniques" value={data.unique_letter_count} />
+            </div>
+          </Card>
+
+          <Card title="Livres couverts">
+            {data.books.length === 0 ? (
+              <p className="text-muted text-sm">
+                Aucun chapitre de ce testament n'a encore été mis en cache. Ouvre-en un depuis la page d'accueil.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-muted text-xs uppercase">
+                      <th className="text-left font-normal py-1.5">Code</th>
+                      <th className="text-left font-normal py-1.5">Nom</th>
+                      <th className="text-right font-normal py-1.5">Chapitres</th>
+                      <th className="text-right font-normal py-1.5">Audio</th>
+                      <th className="text-right font-normal py-1.5">Caractères</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.books.map((b) => (
+                      <tr key={b.code} className="border-t border-border">
+                        <td className="py-1.5 font-mono">{b.code}</td>
+                        <td className="py-1.5">{b.name}</td>
+                        <td className="py-1.5 text-right tabular-nums">{b.chapters_cached}/{b.chapters_total}</td>
+                        <td className="py-1.5 text-right tabular-nums">{fmtDuration(b.audio_ms)}</td>
+                        <td className="py-1.5 text-right tabular-nums">{b.text_chars.toLocaleString("fr-FR")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card title={`Caractères utilisés (${data.unique_letter_count} lettres uniques)`}>
+              <div className="mb-3 flex flex-wrap gap-1.5 font-mono text-sm">
+                {data.unique_letters.map((l) => (
+                  <span key={l} className="rounded border border-border bg-panel2 px-2 py-0.5">
+                    {l}
+                  </span>
+                ))}
+              </div>
+              <h4 className="text-xs uppercase text-muted mb-2">Top 40 par fréquence</h4>
+              <div className="grid grid-cols-4 gap-1.5 text-xs md:grid-cols-5">
+                {charsSorted.map(([ch, n]) => (
+                  <div key={ch} className="flex items-center justify-between rounded border border-border bg-panel2 px-2 py-1 font-mono">
+                    <span>{ch}</span>
+                    <span className="text-muted tabular-nums">{n.toLocaleString("fr-FR")}</span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card title="Syllabes — structure et fréquence">
+              <h4 className="text-xs uppercase text-muted mb-2">Répartition par forme</h4>
+              <div className="space-y-1.5 mb-4">
+                {shapePercent.map(({ k, v, pct }) => (
+                  <div key={k} className="flex items-center gap-2 text-sm">
+                    <span className="w-14 font-mono">{k}</span>
+                    <div className="flex-1 h-2 rounded-full bg-panel2 overflow-hidden">
+                      <div
+                        className="h-full bg-accent"
+                        style={{ width: `${Math.min(100, pct)}%` }}
+                      />
+                    </div>
+                    <span className="w-20 text-right tabular-nums text-muted text-xs">
+                      {v.toLocaleString("fr-FR")} ({pct.toFixed(1)}%)
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <h4 className="text-xs uppercase text-muted mb-2">Syllabes les plus fréquentes</h4>
+              <div className="flex flex-wrap gap-1.5 font-mono text-xs">
+                {data.top_syllables.slice(0, 20).map(([s, n]) => (
+                  <span key={s} className="rounded border border-border bg-panel2 px-2 py-0.5">
+                    {s} <span className="text-muted">× {n}</span>
+                  </span>
+                ))}
+              </div>
+            </Card>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card title="Règles de nasalisation">
+              <p className="text-sm text-muted mb-3">
+                En fongbe, une voyelle suivie de <span className="font-mono">n</span> en fin de syllabe se réalise nasalisée.
+                Les six combinaisons valides sont :
+              </p>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-muted text-xs uppercase">
+                    <th className="text-left font-normal py-1">Voyelle nasale</th>
+                    <th className="text-left font-normal py-1">Exemple</th>
+                    <th className="text-right font-normal py-1">Occurrences</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {NASAL_RULES.map((r) => {
+                    const found = data.nasal_vowels.find(([v]) => v === r.vowel);
+                    return (
+                      <tr key={r.vowel} className="border-t border-border">
+                        <td className="py-1 font-mono">{r.vowel}</td>
+                        <td className="py-1 font-mono text-muted">{r.example}</td>
+                        <td className="py-1 text-right tabular-nums">
+                          {found ? found[1].toLocaleString("fr-FR") : <span className="text-muted">0</span>}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Card>
+
+            <Card title="Patrons syllabiques attendus">
+              <p className="text-sm text-muted mb-3">
+                Les syllabes fongbe se limitent à ces six formes. Le caractère <span className="font-mono">C</span>
+                représente une consonne (y compris les digraphes <span className="font-mono">kp</span>, <span className="font-mono">gb</span>, <span className="font-mono">ny</span>) ; <span className="font-mono">V</span> une voyelle ; <span className="font-mono">N</span> la nasale coda.
+              </p>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-muted text-xs uppercase">
+                    <th className="text-left font-normal py-1">Forme</th>
+                    <th className="text-left font-normal py-1">Exemple</th>
+                    <th className="text-left font-normal py-1">Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SYLLABLE_PATTERNS.map((p) => (
+                    <tr key={p.shape} className="border-t border-border">
+                      <td className="py-1 font-mono">{p.shape}</td>
+                      <td className="py-1 font-mono text-muted">{p.example}</td>
+                      <td className="py-1 text-xs">{p.label}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          </div>
+
+          <Card title="Normalisation du texte pour l'ASR">
+            <div className="grid gap-4 md:grid-cols-3 mb-4">
+              <div className="rounded border border-border bg-panel2 p-3">
+                <div className="text-xs uppercase text-muted mb-1">Déjà NFC</div>
+                <div className={`text-lg font-semibold ${data.normalization.already_nfc ? "text-ok" : "text-warn"}`}>
+                  {data.normalization.already_nfc ? "Oui" : "Non"}
+                </div>
+              </div>
+              <div className="rounded border border-border bg-panel2 p-3">
+                <div className="text-xs uppercase text-muted mb-1">Marques tonales</div>
+                <div className={`text-lg font-semibold ${data.normalization.has_tonal_marks ? "text-accent" : "text-muted"}`}>
+                  {data.normalization.has_tonal_marks ? "Présentes" : "Absentes"}
+                </div>
+              </div>
+              <div className="rounded border border-border bg-panel2 p-3">
+                <div className="text-xs uppercase text-muted mb-1">Utilisable tel quel</div>
+                <div className={`text-lg font-semibold ${data.normalization.usable_directly ? "text-ok" : "text-warn"}`}>
+                  {data.normalization.usable_directly ? "Oui" : "Normalisation requise"}
+                </div>
+              </div>
+            </div>
+
+            {data.normalization.non_fongbe_letters.length > 0 && (
+              <div className="mb-4">
+                <div className="text-xs uppercase text-muted mb-1.5">Lettres hors inventaire fongbe</div>
+                <div className="flex flex-wrap gap-1.5 font-mono text-sm">
+                  {data.normalization.non_fongbe_letters.map((l) => (
+                    <span key={l} className="rounded border border-err/40 bg-err/10 px-2 py-0.5 text-err">
+                      {l}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="text-xs uppercase text-muted mb-1.5">Recommandations</div>
+            <ul className="list-disc pl-5 text-sm space-y-1">
+              {data.normalization.recommendations.map((r, i) => (
+                <li key={i}>{r}</li>
+              ))}
+            </ul>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}

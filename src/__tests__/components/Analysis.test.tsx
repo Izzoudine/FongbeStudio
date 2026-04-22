@@ -1,0 +1,131 @@
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Analysis } from "@/components/Analysis";
+import { api } from "@/lib/api";
+import type { TestamentAnalysis } from "@/lib/types";
+
+const otSample: TestamentAnalysis = {
+  books: [
+    { code: "GEN", name: "Bǐbɛ́mɛ", chapters_cached: 2, chapters_total: 50, audio_ms: 125000, text_chars: 4800 },
+  ],
+  total_chapters: 2,
+  total_audio_ms: 125000,
+  total_text_chars: 4800,
+  unique_letter_count: 22,
+  unique_letters: ["a", "b", "c", "e", "ɛ", "g", "i", "k", "m", "n"],
+  top_chars: [["a", 1200], ["n", 830], ["ɛ", 420]],
+  syllable_shapes: [["CV", 600], ["CVN", 120], ["V", 40]],
+  top_syllables: [["ma", 80], ["gbɛ", 45], ["kpan", 20]],
+  nasal_vowels: [["an", 60], ["ɛn", 35], ["in", 25]],
+  normalization: {
+    already_nfc: true,
+    has_tonal_marks: true,
+    usable_directly: true,
+    non_fongbe_letters: [],
+    recommendations: ["Texte directement utilisable."],
+  },
+};
+
+const ntSample: TestamentAnalysis = {
+  ...otSample,
+  books: [{ code: "MAT", name: "Matie", chapters_cached: 1, chapters_total: 28, audio_ms: 60000, text_chars: 2400 }],
+  total_chapters: 1,
+  total_audio_ms: 60000,
+  total_text_chars: 2400,
+  normalization: {
+    already_nfc: false,
+    has_tonal_marks: true,
+    usable_directly: false,
+    non_fongbe_letters: ["q"],
+    recommendations: [
+      "Appliquer la normalisation Unicode NFC avant l'entraînement.",
+      "Filtrer ou translittérer les caractères non-fongbe: q",
+    ],
+  },
+};
+
+beforeEach(() => {
+  vi.spyOn(api, "getAnalysisByTestament").mockImplementation((t) =>
+    Promise.resolve(t === "OT" ? otSample : ntSample)
+  );
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("<Analysis />", () => {
+  it("loads the OT analysis on mount and renders totals", async () => {
+    render(<Analysis />);
+    await waitFor(() => expect(screen.getByText("2")).toBeInTheDocument()); // total chapters
+    // "2m 05s" appears both as total and in the one-book row — expect ≥1.
+    expect(screen.getAllByText(/2m 05s|2m 5s/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("4 800").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("22")).toBeInTheDocument();                       // unique letters
+  });
+
+  it("switches to the NT analysis when the tab is clicked", async () => {
+    render(<Analysis />);
+    await waitFor(() => screen.getByText("Bǐbɛ́mɛ"));
+
+    fireEvent.click(screen.getByRole("tab", { name: /Nouveau Testament/ }));
+
+    await waitFor(() => expect(screen.getByText("Matie")).toBeInTheDocument());
+    expect(api.getAnalysisByTestament).toHaveBeenCalledWith("NT");
+  });
+
+  it("renders the nasal-vowel rules with occurrence counts", async () => {
+    render(<Analysis />);
+    await waitFor(() => screen.getByText(/Règles de nasalisation/));
+    // Find the "an" row by its example `san`
+    expect(screen.getByText("san")).toBeInTheDocument();
+    expect(screen.getByText("60")).toBeInTheDocument(); // occurrences of "an"
+  });
+
+  it("renders all six canonical syllable shapes in the patterns table", async () => {
+    render(<Analysis />);
+    await waitFor(() => screen.getByText(/Patrons syllabiques/));
+    for (const shape of ["V", "CV", "CVN", "CCV", "CCVN", "VN"]) {
+      expect(screen.getAllByText(shape).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("shows 'directement utilisable' when the normalization passes", async () => {
+    render(<Analysis />);
+    await waitFor(() => expect(screen.getByText(/Utilisable tel quel/)).toBeInTheDocument());
+    // Both "Déjà NFC" and "Utilisable tel quel" read "Oui" here.
+    expect(screen.getAllByText("Oui").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("surfaces non-fongbe letters and normalization warnings on NT", async () => {
+    render(<Analysis />);
+    await waitFor(() => screen.getByText("Bǐbɛ́mɛ"));
+
+    fireEvent.click(screen.getByRole("tab", { name: /Nouveau Testament/ }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/Lettres hors inventaire/)).toBeInTheDocument()
+    );
+    expect(screen.getByText("q")).toBeInTheDocument();
+    expect(screen.getByText(/Normalisation requise/)).toBeInTheDocument();
+  });
+
+  it("shows an empty-state message when no chapters are cached", async () => {
+    vi.spyOn(api, "getAnalysisByTestament").mockResolvedValue({
+      ...otSample,
+      books: [],
+      total_chapters: 0,
+      total_audio_ms: 0,
+      total_text_chars: 0,
+    });
+    render(<Analysis />);
+    await waitFor(() =>
+      expect(screen.getByText(/Aucun chapitre de ce testament/)).toBeInTheDocument()
+    );
+  });
+
+  it("displays the error message when the API rejects", async () => {
+    vi.spyOn(api, "getAnalysisByTestament").mockRejectedValue(new Error("backend down"));
+    render(<Analysis />);
+    await waitFor(() => expect(screen.getByText("backend down")).toBeInTheDocument());
+  });
+});

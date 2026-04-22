@@ -64,3 +64,39 @@ export type ExportStatus = {
   manifest_path: string | null;
   error: string | null;
 };
+
+export type BookAnalysis = {
+  code: string;
+  name: string;
+  chapters_cached: number;
+  chapters_total: number;
+  audio_ms: number;
+  text_chars: number;
+};
+
+export type NormalizationReport = {
+  already_nfc: boolean;
+  has_tonal_marks: boolean;
+  usable_directly: boolean;
+  non_fongbe_letters: string[];
+  recommendations: string[];
+};
+
+export type TestamentAnalysis = {
+  books: BookAnalysis[];
+  total_chapters: number;
+  total_audio_ms: number;
+  total_text_chars: number;
+  unique_letter_count: number;
+  unique_letters: string[];
+  top_chars: [string, number][];
+  syllable_shapes: [string, number][];
+  top_syllables: [string, number][];
+  nasal_vowels: [string, number][];
+  normalization: NormalizationReport;
+};
+
+export type AnalysisResponse = {
+  OT: TestamentAnalysis;
+  NT: TestamentAnalysis;
+};
