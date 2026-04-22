@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import type { Testament, TestamentAnalysis } from "@/lib/types";
+import type { Testament, TestamentAnalysis, WarmStatus } from "@/lib/types";
 
 const NASAL_RULES = [
   { vowel: "an", example: "san" },
@@ -55,6 +55,16 @@ export function Analysis() {
   const [data, setData] = useState<TestamentAnalysis | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [warm, setWarm] = useState<WarmStatus | null>(null);
+  const [starting, setStarting] = useState(false);
+
+  const reloadAnalysis = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    api.getAnalysisByTestament(testament)
+      .then((d) => { setData(d); setLoading(false); })
+      .catch((e) => { setError(e.message); setLoading(false); });
+  }, [testament]);
 
   useEffect(() => {
     let alive = true;
@@ -65,6 +75,32 @@ export function Analysis() {
       .catch((e) => { if (alive) { setError(e.message); setLoading(false); } });
     return () => { alive = false; };
   }, [testament]);
+
+  // Poll warmer status every 3s; refresh analysis when it finishes.
+  useEffect(() => {
+    let alive = true;
+    let wasRunning = false;
+    const tick = async () => {
+      try {
+        const s = await api.warmAllStatus();
+        if (!alive) return;
+        setWarm(s);
+        if (wasRunning && !s.running) reloadAnalysis();
+        wasRunning = s.running;
+      } catch {
+        /* noop */
+      }
+    };
+    tick();
+    const id = setInterval(tick, 3000);
+    return () => { alive = false; clearInterval(id); };
+  }, [reloadAnalysis]);
+
+  async function startWarm() {
+    setStarting(true);
+    try { await api.warmAll(); }
+    finally { setStarting(false); }
+  }
 
   const charsSorted = useMemo(
     () => data?.top_chars.slice(0, 40) ?? [],
@@ -77,8 +113,85 @@ export function Analysis() {
     return data.syllable_shapes.map(([k, v]) => ({ k, v, pct: (v / total) * 100 }));
   }, [data]);
 
+  const warmPct =
+    warm && warm.total > 0
+      ? Math.min(100, ((warm.done + warm.failed) / warm.total) * 100)
+      : 0;
+
   return (
     <div className="mx-auto max-w-6xl p-6 space-y-6">
+      {warm && (
+        <section
+          data-testid="warm-banner"
+          className={`rounded-lg border p-4 ${
+            warm.running
+              ? "border-accent bg-accent/5"
+              : (warm.remaining_if_started_now ?? 0) > 0
+              ? "border-warn bg-warn/5"
+              : "border-ok bg-ok/5"
+          }`}
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="mb-1 text-sm font-semibold">
+                {warm.running
+                  ? "Scan complet en cours"
+                  : (warm.remaining_if_started_now ?? 0) > 0
+                  ? `Corpus incomplet — ${warm.remaining_if_started_now} chapitre(s) manquant(s)`
+                  : "Corpus complet — tous les chapitres sont en cache"}
+              </div>
+              {warm.running ? (
+                <>
+                  <div className="text-xs text-muted mb-2">
+                    {warm.done + warm.failed}/{warm.total} traités — en cours :{" "}
+                    <span className="font-mono">{warm.current ?? "…"}</span>
+                    {warm.failed > 0 && (
+                      <span className="ml-2 text-err">· {warm.failed} échec(s)</span>
+                    )}
+                  </div>
+                  <div className="h-2 rounded-full bg-panel2 overflow-hidden">
+                    <div
+                      className="h-full bg-accent transition-[width] duration-700 ease-out"
+                      style={{ width: `${warmPct}%` }}
+                    />
+                  </div>
+                </>
+              ) : (warm.remaining_if_started_now ?? 0) > 0 ? (
+                <div className="text-xs text-muted">
+                  Lance le scan pour télécharger et analyser les chapitres manquants
+                  (≈{Math.round(((warm.remaining_if_started_now ?? 0) * 12) / 60)} min estimées).
+                </div>
+              ) : (
+                <div className="text-xs text-muted">
+                  Dernier scan terminé{warm.finished_at ? ` le ${new Date(warm.finished_at).toLocaleString("fr-FR")}` : ""}.
+                </div>
+              )}
+            </div>
+            {!warm.running && (warm.remaining_if_started_now ?? 0) > 0 && (
+              <button
+                type="button"
+                onClick={startWarm}
+                disabled={starting}
+                className="shrink-0 rounded bg-accent px-4 py-2 text-sm font-semibold text-black hover:bg-accent2 hover:text-white disabled:opacity-50"
+              >
+                {starting ? "Démarrage…" : "Lancer le scan"}
+              </button>
+            )}
+          </div>
+
+          {warm.recent_errors.length > 0 && (
+            <details className="mt-3">
+              <summary className="cursor-pointer text-xs text-muted hover:text-white">
+                Erreurs récentes ({warm.recent_errors.length})
+              </summary>
+              <ul className="mt-2 max-h-32 overflow-auto text-xs font-mono text-err space-y-0.5">
+                {warm.recent_errors.map((e, i) => <li key={i}>{e}</li>)}
+              </ul>
+            </details>
+          )}
+        </section>
+      )}
+
       <div className="flex items-center justify-between gap-4">
         <div role="tablist" className="inline-flex rounded-md border border-border overflow-hidden">
           {(["OT", "NT"] as const).map((t) => (

@@ -8,6 +8,7 @@ import type {
   SessionDetail,
   SessionRow,
   TestamentAnalysis,
+  WarmStatus,
 } from "./types";
 
 const headers = { "Content-Type": "application/json" };
@@ -64,6 +65,14 @@ export const api = {
 
   async getAnalysisByTestament(testament: "OT" | "NT"): Promise<TestamentAnalysis> {
     return handle(await fetch(`/api/analysis/${testament}`));
+  },
+
+  async warmAll(): Promise<{ running: boolean; message: string }> {
+    return handle(await fetch("/api/analysis/warm-all", { method: "POST" }));
+  },
+
+  async warmAllStatus(): Promise<WarmStatus> {
+    return handle(await fetch("/api/analysis/warm-all/status"));
   },
 
   exportUrls(id: string) {

@@ -100,3 +100,15 @@ export type AnalysisResponse = {
   OT: TestamentAnalysis;
   NT: TestamentAnalysis;
 };
+
+export type WarmStatus = {
+  running: boolean;
+  started_at: string | null;
+  finished_at: string | null;
+  total: number;
+  done: number;
+  failed: number;
+  current: string | null;
+  recent_errors: string[];
+  remaining_if_started_now: number | null;
+};
