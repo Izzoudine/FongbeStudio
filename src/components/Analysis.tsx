@@ -33,7 +33,7 @@ function fmtDuration(ms: number): string {
 
 function Card({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-lg border border-border bg-panel p-4 ${className}`}>
+    <section className={`rounded-lg border border-border bg-panel p-3 md:p-4 ${className}`}>
       <h3 className="mb-3 text-xs uppercase tracking-wider text-muted">{title}</h3>
       {children}
     </section>
@@ -117,11 +117,11 @@ export function Analysis() {
       : 0;
 
   return (
-    <div className="mx-auto max-w-6xl p-6 space-y-6">
+    <div className="mx-auto max-w-6xl px-4 py-4 space-y-5 md:px-6 md:py-6 md:space-y-6">
       {warm && (
         <section
           data-testid="warm-banner"
-          className={`rounded-lg border p-4 ${
+          className={`rounded-lg border p-3 md:p-4 ${
             warm.running
               ? "border-accent bg-accent/5"
               : (warm.remaining_if_started_now ?? 0) > 0
@@ -129,7 +129,7 @@ export function Analysis() {
               : "border-ok bg-ok/5"
           }`}
         >
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
             <div className="min-w-0 flex-1">
               <div className="mb-1 text-sm font-semibold">
                 {warm.running
@@ -231,24 +231,24 @@ export function Analysis() {
                 Aucun chapitre de ce testament n'a encore été mis en cache. Ouvre-en un depuis la page d'accueil.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+              <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+                <table className="w-full text-sm min-w-[480px]">
                   <thead>
                     <tr className="text-muted text-xs uppercase">
-                      <th className="text-left font-normal py-1.5">Code</th>
-                      <th className="text-left font-normal py-1.5">Nom</th>
-                      <th className="text-right font-normal py-1.5">Chapitres</th>
-                      <th className="text-right font-normal py-1.5">Audio</th>
+                      <th className="text-left font-normal py-1.5 pr-3">Code</th>
+                      <th className="text-left font-normal py-1.5 pr-3">Nom</th>
+                      <th className="text-right font-normal py-1.5 pr-3">Chapitres</th>
+                      <th className="text-right font-normal py-1.5 pr-3">Audio</th>
                       <th className="text-right font-normal py-1.5">Caractères</th>
                     </tr>
                   </thead>
                   <tbody>
                     {data.books.map((b) => (
                       <tr key={b.code} className="border-t border-border">
-                        <td className="py-1.5 font-mono">{b.code}</td>
-                        <td className="py-1.5">{b.name}</td>
-                        <td className="py-1.5 text-right tabular-nums">{b.chapters_cached}/{b.chapters_total}</td>
-                        <td className="py-1.5 text-right tabular-nums">{fmtDuration(b.audio_ms)}</td>
+                        <td className="py-1.5 pr-3 font-mono">{b.code}</td>
+                        <td className="py-1.5 pr-3">{b.name}</td>
+                        <td className="py-1.5 pr-3 text-right tabular-nums">{b.chapters_cached}/{b.chapters_total}</td>
+                        <td className="py-1.5 pr-3 text-right tabular-nums">{fmtDuration(b.audio_ms)}</td>
                         <td className="py-1.5 text-right tabular-nums">{b.text_chars.toLocaleString("fr-FR")}</td>
                       </tr>
                     ))}
@@ -268,7 +268,7 @@ export function Analysis() {
                 ))}
               </div>
               <h4 className="text-xs uppercase text-muted mb-2">Top 40 par fréquence</h4>
-              <div className="grid grid-cols-4 gap-1.5 text-xs md:grid-cols-5">
+              <div className="grid grid-cols-3 gap-1.5 text-xs sm:grid-cols-4 md:grid-cols-5">
                 {charsSorted.map(([ch, n]) => (
                   <div key={ch} className="flex items-center justify-between rounded border border-border bg-panel2 px-2 py-1 font-mono">
                     <span>{ch}</span>
@@ -311,56 +311,60 @@ export function Analysis() {
             <Card title="Règles de nasalisation">
               <p className="text-sm text-muted mb-3">
                 En fongbe, une voyelle suivie de <span className="font-mono">n</span> en fin de syllabe se réalise nasalisée.
-                Les six combinaisons valides sont :
+                Les cinq combinaisons valides sont :
               </p>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-muted text-xs uppercase">
-                    <th className="text-left font-normal py-1">Voyelle nasale</th>
-                    <th className="text-left font-normal py-1">Exemple</th>
-                    <th className="text-right font-normal py-1">Occurrences</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {NASAL_RULES.map((r) => {
-                    const found = data.nasal_vowels.find(([v]) => v === r.vowel);
-                    return (
-                      <tr key={r.vowel} className="border-t border-border">
-                        <td className="py-1 font-mono">{r.vowel}</td>
-                        <td className="py-1 font-mono text-muted">{r.example}</td>
-                        <td className="py-1 text-right tabular-nums">
-                          {found ? found[1].toLocaleString("fr-FR") : <span className="text-muted">0</span>}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+                <table className="w-full text-sm min-w-[320px]">
+                  <thead>
+                    <tr className="text-muted text-xs uppercase">
+                      <th className="text-left font-normal py-1 pr-3">Nasale</th>
+                      <th className="text-left font-normal py-1 pr-3">Exemple</th>
+                      <th className="text-right font-normal py-1">Occurrences</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {NASAL_RULES.map((r) => {
+                      const found = data.nasal_vowels.find(([v]) => v === r.vowel);
+                      return (
+                        <tr key={r.vowel} className="border-t border-border">
+                          <td className="py-1 pr-3 font-mono">{r.vowel}</td>
+                          <td className="py-1 pr-3 font-mono text-muted">{r.example}</td>
+                          <td className="py-1 text-right tabular-nums">
+                            {found ? found[1].toLocaleString("fr-FR") : <span className="text-muted">0</span>}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </Card>
 
             <Card title="Patrons syllabiques attendus">
               <p className="text-sm text-muted mb-3">
-                Les syllabes fongbe se limitent à ces six formes. Le caractère <span className="font-mono">C</span>
-                représente une consonne (y compris les digraphes <span className="font-mono">kp</span>, <span className="font-mono">gb</span>, <span className="font-mono">ny</span>) ; <span className="font-mono">V</span> une voyelle ; <span className="font-mono">N</span> la nasale coda.
+                Les syllabes fongbe se limitent à ces six formes. <span className="font-mono">C</span> =
+                consonne (y compris les digraphes <span className="font-mono">kp</span>, <span className="font-mono">gb</span>, <span className="font-mono">ny</span>) ; <span className="font-mono">V</span> = voyelle orale ; <span className="font-mono">Ṽ</span> = voyelle nasale (écrite V+n).
               </p>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-muted text-xs uppercase">
-                    <th className="text-left font-normal py-1">Forme</th>
-                    <th className="text-left font-normal py-1">Exemple</th>
-                    <th className="text-left font-normal py-1">Description</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {SYLLABLE_PATTERNS.map((p) => (
-                    <tr key={p.shape} className="border-t border-border">
-                      <td className="py-1 font-mono">{p.shape}</td>
-                      <td className="py-1 font-mono text-muted">{p.example}</td>
-                      <td className="py-1 text-xs">{p.label}</td>
+              <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+                <table className="w-full text-sm min-w-[360px]">
+                  <thead>
+                    <tr className="text-muted text-xs uppercase">
+                      <th className="text-left font-normal py-1 pr-3">Forme</th>
+                      <th className="text-left font-normal py-1 pr-3">Exemple</th>
+                      <th className="text-left font-normal py-1">Description</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {SYLLABLE_PATTERNS.map((p) => (
+                      <tr key={p.shape} className="border-t border-border">
+                        <td className="py-1 pr-3 font-mono">{p.shape}</td>
+                        <td className="py-1 pr-3 font-mono text-muted">{p.example}</td>
+                        <td className="py-1 text-xs">{p.label}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Card>
           </div>
 

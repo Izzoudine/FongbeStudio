@@ -4,10 +4,15 @@ import { Analysis } from "@/components/Analysis";
 export default function AnalysisPage() {
   return (
     <main>
-      <header className="flex items-center justify-between border-b border-border bg-panel px-5 py-3">
-        <h1 className="text-base font-semibold m-0">📊 Analyse du corpus</h1>
-        <Link href="/" className="rounded border border-border px-3 py-1.5 text-sm hover:bg-panel2">
-          ← Picker
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-4 py-3 md:px-5">
+        <h1 className="text-sm font-semibold m-0 md:text-base">📊 Analyse du corpus</h1>
+        <Link
+          href="/"
+          className="rounded border border-border px-3 py-2 text-sm hover:bg-panel2"
+          aria-label="Retour au picker"
+        >
+          <span className="sm:hidden">←</span>
+          <span className="hidden sm:inline">← Picker</span>
         </Link>
       </header>
       <Analysis />

@@ -258,11 +258,11 @@ export default function EditorPage({ params }: { params: Params }) {
           </div>
         </div>
       )}
-      <header className="flex items-center justify-between border-b border-border bg-panel px-5 py-3">
-        <h1 className="text-base font-semibold m-0">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-4 py-3 md:px-5">
+        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold m-0 md:text-base">
           📖 {chapter?.title ?? "Chargement…"}
         </h1>
-        <div className="flex gap-4 items-center">
+        <div className="flex items-center gap-2 md:gap-4">
           <span className={`font-mono text-xs ${saveClass}`} data-testid="autosave-status">
             {saveLabel[autosave.state]}
           </span>
@@ -272,16 +272,28 @@ export default function EditorPage({ params }: { params: Params }) {
             disabled={exporting}
             className="rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2 disabled:opacity-50"
           >
-            {exporting ? "Export en cours…" : "Exporter (ZIP)"}
+            {exporting ? (
+              <span>Export…</span>
+            ) : (
+              <>
+                <span className="sm:hidden">⬇ ZIP</span>
+                <span className="hidden sm:inline">Exporter (ZIP)</span>
+              </>
+            )}
           </button>
-          <Link href="/" className="rounded border border-border px-3 py-2 text-sm hover:bg-panel2">
-            ← Picker
+          <Link
+            href="/"
+            className="rounded border border-border px-3 py-2 text-sm hover:bg-panel2"
+            aria-label="Retour au picker"
+          >
+            <span className="sm:hidden">←</span>
+            <span className="hidden sm:inline">← Picker</span>
           </Link>
         </div>
       </header>
 
-      <div className="grid grid-cols-[1fr_420px] grid-rows-[auto_1fr] flex-1 min-h-0">
-        <section className="col-start-1 row-start-1 border-b border-border bg-panel p-4">
+      <div className="flex flex-col flex-1 min-h-0 lg:grid lg:grid-cols-[1fr_420px] lg:grid-rows-[auto_1fr]">
+        <section className="lg:col-start-1 lg:row-start-1 border-b border-border bg-panel p-3 md:p-4">
           {chapter && (
             <>
               <Waveform
@@ -293,7 +305,7 @@ export default function EditorPage({ params }: { params: Params }) {
                 onPlayState={setPlaying}
                 controlRef={wsControl}
               />
-              <div className="flex gap-2.5 mt-2.5 items-center">
+              <div className="flex flex-wrap gap-2 mt-2.5 items-center">
                 <button
                   type="button"
                   onClick={() => skipBy(-5)}
@@ -342,7 +354,7 @@ export default function EditorPage({ params }: { params: Params }) {
           )}
         </section>
 
-        <section className="col-start-1 row-start-2 overflow-y-auto px-4 py-3">
+        <section className="lg:col-start-1 lg:row-start-2 flex-1 overflow-y-auto px-3 py-3 md:px-4 min-h-[240px]">
           <h3 className="text-xs uppercase tracking-wider text-muted mb-2.5">
             Segments (<span data-testid="seg-count">{segments.length}</span>)
           </h3>
@@ -357,11 +369,15 @@ export default function EditorPage({ params }: { params: Params }) {
           ))}
         </section>
 
-        <aside className="col-start-2 row-start-1 row-span-2 overflow-y-auto border-l border-border bg-panel p-4">
-          <h3 className="text-xs uppercase tracking-wider text-muted mb-2.5">Texte complet</h3>
-          <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text">
-            {chapter?.text ?? "…"}
-          </pre>
+        <aside className="lg:col-start-2 lg:row-start-1 lg:row-span-2 overflow-y-auto border-t border-border bg-panel p-4 lg:border-t-0 lg:border-l">
+          <details open className="lg:block">
+            <summary className="cursor-pointer list-none text-xs uppercase tracking-wider text-muted mb-2.5 lg:cursor-default">
+              <span className="lg:hidden">▸ </span>Texte complet
+            </summary>
+            <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text">
+              {chapter?.text ?? "…"}
+            </pre>
+          </details>
         </aside>
       </div>
     </main>

@@ -14,9 +14,9 @@ export function SegmentRow({ segment, onPlay, onTextChange, onDelete }: Props) {
     <div
       data-testid="segment-row"
       data-idx={segment.idx}
-      className="grid grid-cols-[40px_150px_1fr_40px] items-start gap-3 rounded-md border border-border bg-panel p-2.5 mb-2"
+      className="flex flex-wrap items-start gap-2 rounded-md border border-border bg-panel p-2.5 mb-2 sm:grid sm:grid-cols-[40px_150px_1fr_44px] sm:gap-3"
     >
-      <div className="font-mono text-muted pt-2" aria-label="segment-index">
+      <div className="font-mono text-xs text-muted pt-2 sm:text-sm" aria-label="segment-index">
         #{String(segment.idx).padStart(3, "0")}
       </div>
 
@@ -34,14 +34,14 @@ export function SegmentRow({ segment, onPlay, onTextChange, onDelete }: Props) {
         placeholder="Coller le texte correspondant…"
         value={segment.text}
         onChange={(e) => onTextChange(e.target.value)}
-        className="w-full min-h-[48px] resize-y rounded border border-border bg-panel2 px-2 py-1.5 text-sm leading-snug font-sans outline-none focus:border-accent"
+        className="order-last w-full min-h-[48px] resize-y rounded border border-border bg-panel2 px-2 py-1.5 text-sm leading-snug font-sans outline-none focus:border-accent sm:order-none"
       />
 
       <button
         type="button"
         onClick={onDelete}
         aria-label="delete-segment"
-        className="text-muted hover:text-err text-lg px-1"
+        className="ml-auto flex h-10 w-10 items-center justify-center rounded text-muted text-xl hover:bg-panel2 hover:text-err sm:ml-0"
       >
         ×
       </button>

@@ -60,8 +60,8 @@ export function Picker() {
   }
 
   return (
-    <div className="mx-auto mt-10 max-w-2xl rounded-xl border border-border bg-panel p-6">
-      <h2 className="mt-0 mb-1 text-xl font-semibold">Choisir un sous-chapitre</h2>
+    <div className="mx-auto mt-4 w-[min(100%-1.5rem,42rem)] rounded-xl border border-border bg-panel p-4 md:mt-10 md:p-6">
+      <h2 className="mt-0 mb-1 text-lg font-semibold md:text-xl">Choisir un sous-chapitre</h2>
       <p className="text-muted text-sm mb-4">
         Sélectionne un livre et un chapitre. Si le chapitre n'a jamais été ouvert, le serveur le
         téléchargera en arrière-plan (3–10 s).
@@ -75,38 +75,48 @@ export function Picker() {
             role="tab"
             aria-selected={testament === t}
             onClick={() => setTestament(t)}
-            className={`px-4 py-1.5 text-sm ${
+            className={`px-3 py-2 text-sm sm:px-4 ${
               testament === t
                 ? "bg-accent text-black font-semibold"
                 : "bg-transparent text-muted hover:bg-panel2"
             }`}
           >
-            {t === "OT" ? "Ancien Testament" : "Nouveau Testament"}
+            {t === "OT" ? (
+              <>
+                <span className="sm:hidden">A.T.</span>
+                <span className="hidden sm:inline">Ancien Testament</span>
+              </>
+            ) : (
+              <>
+                <span className="sm:hidden">N.T.</span>
+                <span className="hidden sm:inline">Nouveau Testament</span>
+              </>
+            )}
           </button>
         ))}
       </div>
 
-      <div className="flex gap-3 my-4">
-        <label className="flex-1 flex flex-col gap-1.5">
+      <div className="flex flex-col gap-3 my-4 sm:flex-row">
+        <label className="flex-1 flex flex-col gap-1.5 min-w-0">
           <span className="text-sm">Livre ({filteredBooks.length})</span>
           <select
             aria-label="book"
             value={book}
             onChange={(e) => { setBook(e.target.value); setChapter(1); }}
-            className="rounded border border-border bg-panel2 px-2.5 py-2 text-sm"
+            className="rounded border border-border bg-panel2 px-2.5 py-2.5 text-sm"
           >
             {filteredBooks.map((b) => (
               <option key={b.code} value={b.code}>{b.code} — {b.name}</option>
             ))}
           </select>
         </label>
-        <label className="flex-1 flex flex-col gap-1.5">
+        <label className="flex flex-col gap-1.5 sm:w-32">
           <span className="text-sm">Chapitre</span>
           <select
             aria-label="chapter"
             value={chapter}
             onChange={(e) => setChapter(parseInt(e.target.value, 10))}
-            className="rounded border border-border bg-panel2 px-2.5 py-2 text-sm"
+            className="rounded border border-border bg-panel2 px-2.5 py-2.5 text-sm"
           >
             {Array.from({ length: currentBook?.chapters ?? 0 }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>{n}</option>
@@ -115,7 +125,7 @@ export function Picker() {
         </label>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           disabled={!book || loading}
