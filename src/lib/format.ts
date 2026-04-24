@@ -1,4 +1,16 @@
 /**
+ * Strip bible verse numbers from a chapter text.
+ *
+ * Bible.com returns verses concatenated like "1Mawu ɖɔ ... 2É zé ta ...".
+ * We also see numbered lists in longer chapters. The numbers are not part of
+ * the Fongbe text and distract transcribers, so we drop any sequence of
+ * digits. The text stays otherwise intact (punctuation, spaces, tone marks).
+ */
+export function stripVerseNumbers(text: string): string {
+  return text.replace(/\d+/g, "").replace(/[ \t]{2,}/g, " ");
+}
+
+/**
  * Convert milliseconds to "M:SS.mmm" (minute + zero-padded seconds + milliseconds).
  */
 export function fmtMs(ms: number): string {

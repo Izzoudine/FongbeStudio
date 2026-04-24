@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { fmtMs, reindex, splitAt } from "@/lib/format";
+import { fmtMs, reindex, splitAt, stripVerseNumbers } from "@/lib/format";
+
+describe("stripVerseNumbers", () => {
+  it("removes concatenated verse numbers from bible.com text", () => {
+    expect(stripVerseNumbers("1Mawu ɖɔ 2É zé ta")).toBe("Mawu ɖɔ É zé ta");
+  });
+  it("keeps tone marks and punctuation intact", () => {
+    expect(stripVerseNumbers("5Bǐbɛ́mɛ, wá! 6Mawú.")).toBe("Bǐbɛ́mɛ, wá! Mawú.");
+  });
+  it("collapses double spaces left by stripped numbers", () => {
+    expect(stripVerseNumbers("ma 12 wu")).toBe("ma wu");
+  });
+});
 
 describe("fmtMs", () => {
   it("formats zero", () => {

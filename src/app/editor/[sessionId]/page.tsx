@@ -2,12 +2,13 @@
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { fmtMs, reindex, splitAt } from "@/lib/format";
+import { fmtMs, reindex, splitAt, stripVerseNumbers } from "@/lib/format";
 import type { ChapterReady, Segment } from "@/lib/types";
 import { Waveform, type WaveformControl } from "@/components/Waveform";
 import { SegmentRow } from "@/components/SegmentRow";
 import { useAutosave } from "@/hooks/useAutosave";
 import { useToast } from "@/components/Toast";
+import { UserMenu } from "@/components/UserMenu";
 
 type Params = Promise<{ sessionId: string }>;
 
@@ -99,6 +100,23 @@ export default function EditorPage({ params }: { params: Params }) {
     setSegments(res.segments);
     markDirty();
     push("Segment créé", "ok");
+  }, [segments, cursor, duration, push, markDirty]);
+
+  // Mark [0, cursor] as a skip region (empty-text segment).
+  // The slicer drops these from the export so the silent intro is excluded.
+  const handleSkipIntro = useCallback(() => {
+    if (!duration || cursor <= 0) {
+      push("Place le curseur après le silence initial", "err");
+      return;
+    }
+    if (segments.some((s) => s.start_ms < cursor)) {
+      push("Un segment existe déjà avant le curseur", "err");
+      return;
+    }
+    const skip = { idx: 0, start_ms: 0, end_ms: cursor, text: "" };
+    setSegments(reindex([skip, ...segments]));
+    markDirty();
+    push("Silence initial marqué (ignoré à l'export)", "ok");
   }, [segments, cursor, duration, push, markDirty]);
 
   // Region drag → update segment bounds
@@ -289,6 +307,7 @@ export default function EditorPage({ params }: { params: Params }) {
             <span className="sm:hidden">←</span>
             <span className="hidden sm:inline">← Picker</span>
           </Link>
+          <UserMenu />
         </div>
       </header>
 
@@ -339,6 +358,14 @@ export default function EditorPage({ params }: { params: Params }) {
                 </button>
                 <button
                   type="button"
+                  onClick={handleSkipIntro}
+                  title="Marque [0 → curseur] comme silence à ignorer à l'export"
+                  className="rounded border border-border bg-transparent px-3 py-2 hover:bg-panel2"
+                >
+                  ⤴ Ignorer silence
+                </button>
+                <button
+                  type="button"
                   onClick={handleClearAll}
                   className="rounded border border-border bg-transparent px-3 py-2 hover:bg-panel2"
                 >
@@ -375,7 +402,7 @@ export default function EditorPage({ params }: { params: Params }) {
               <span className="lg:hidden">▸ </span>Texte complet
             </summary>
             <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text">
-              {chapter?.text ?? "…"}
+              {chapter ? stripVerseNumbers(chapter.text) : "…"}
             </pre>
           </details>
         </aside>

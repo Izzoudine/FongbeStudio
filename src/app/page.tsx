@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Picker } from "@/components/Picker";
+import { UserMenu } from "@/components/UserMenu";
 
 export default function HomePage() {
   return (
@@ -15,6 +16,7 @@ export default function HomePage() {
             <span className="sm:hidden">Analyse</span>
           </Link>
           <span className="hidden md:inline text-muted text-sm">FON13 · bible.com</span>
+          <UserMenu />
         </div>
       </header>
       <Picker />
