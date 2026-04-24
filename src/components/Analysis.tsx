@@ -5,9 +5,128 @@ import type {
   AnalysisResponse,
   Testament,
   TestamentAnalysis,
+  TranslationDiffReport,
   VocabularyReport,
   WarmStatus,
 } from "@/lib/types";
+
+function TranslationDiffPanel({ testament }: { testament: Testament }) {
+  const [data, setData] = useState<TranslationDiffReport | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setError(null);
+    api.getTranslationDiff(testament)
+      .then((d) => { if (alive) { setData(d); setLoading(false); } })
+      .catch((e) => { if (alive) { setError(e.message); setLoading(false); } });
+    return () => { alive = false; };
+  }, [testament]);
+
+  if (loading && !data) return <p className="text-sm text-muted">Calcul du diff…</p>;
+  if (error) return <p className="text-sm text-err">{error}</p>;
+  if (!data) return null;
+
+  if (data.hint) {
+    return (
+      <p className="text-sm text-warn">{data.hint}</p>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="text-xs text-muted">
+        Comparé sur {data.books_compared.length} livre(s), {" "}
+        {data.books_compared.reduce((s, b) => s + b.compared_chapters, 0)} chapitre(s)
+        présent(s) dans les deux sources.
+      </div>
+
+      <section>
+        <h4 className="text-xs uppercase text-muted mb-2">
+          Conflits de lemme — même mot, orthographes différentes entre les 2 sources
+        </h4>
+        <p className="text-xs text-muted mb-3">
+          Le signal le plus fiable. Si deux équipes de traducteurs indépendantes écrivent
+          un mot différemment, il y a ambiguïté réelle. Souvent une variation tonale légitime,
+          parfois une faute systématique.
+          Affichés {data.lemma_conflicts.length}/{data.lemma_conflicts_total}.
+        </p>
+        {data.lemma_conflicts.length === 0 ? (
+          <p className="text-sm text-muted">Aucun conflit détecté.</p>
+        ) : (
+          <div className="-mx-3 overflow-x-auto px-3 md:mx-0 md:px-0">
+            <table className="w-full text-sm min-w-[520px]">
+              <thead>
+                <tr className="text-muted text-xs uppercase">
+                  <th className="text-left font-normal py-1.5 pr-3">Lemme</th>
+                  <th className="text-left font-normal py-1.5 pr-3">bible.com</th>
+                  <th className="text-left font-normal py-1.5">JW.org</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.lemma_conflicts.map((c) => (
+                  <tr key={c.lemma} className="border-t border-border align-top">
+                    <td className="py-1.5 pr-3 font-mono text-muted">{c.lemma}</td>
+                    <td className="py-1.5 pr-3">
+                      <div className="flex flex-wrap gap-1">
+                        {c.bible_variants.map((w) => (
+                          <span key={w} className="rounded border border-border bg-panel2 px-1.5 py-0.5 font-mono text-xs">
+                            {w}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="py-1.5">
+                      <div className="flex flex-wrap gap-1">
+                        {c.jw_variants.map((w) => (
+                          <span key={w} className="rounded border border-accent/40 bg-accent/5 px-1.5 py-0.5 font-mono text-xs">
+                            {w}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2">
+        <div>
+          <h4 className="text-xs uppercase text-muted mb-2">
+            Dans bible.com, absent de JW.org — {data.bible_only_total.toLocaleString("fr-FR")}
+          </h4>
+          <p className="text-xs text-muted mb-2">Top 200 par fréquence.</p>
+          <div className="flex flex-wrap gap-1 font-mono text-xs">
+            {data.bible_only.map(([w, n]) => (
+              <span key={w} className="rounded border border-border bg-panel2 px-1.5 py-0.5">
+                {w} <span className="text-muted">× {n}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h4 className="text-xs uppercase text-muted mb-2">
+            Dans JW.org, absent de bible.com — {data.jw_only_total.toLocaleString("fr-FR")}
+          </h4>
+          <p className="text-xs text-muted mb-2">Top 200 par fréquence.</p>
+          <div className="flex flex-wrap gap-1 font-mono text-xs">
+            {data.jw_only.map(([w, n]) => (
+              <span key={w} className="rounded border border-accent/40 bg-accent/5 px-1.5 py-0.5">
+                {w} <span className="text-muted">× {n}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 
 function VocabularyPanel({ testament }: { testament: Testament }) {
   const [data, setData] = useState<VocabularyReport | null>(null);
@@ -568,6 +687,23 @@ export function Analysis() {
                 <li key={i}>{r}</li>
               ))}
             </ul>
+          </Card>
+
+          <Card title="Comparaison entre les 2 traductions (bible.com ↔ JW.org)">
+            <p className="text-sm text-muted mb-3">
+              JW.org traduit les livres 20–66 en fongbe (Proverbes → Apocalypse).
+              Le diff met en lumière les mots qui apparaissent dans une traduction mais
+              pas l'autre, et les cas où le même lemme (tons enlevés) s'écrit différemment
+              dans les deux sources — signal fort pour détecter les fautes systématiques.
+            </p>
+            <details>
+              <summary className="cursor-pointer text-sm hover:text-accent">
+                Charger le diff (~10-15s)
+              </summary>
+              <div className="mt-4">
+                <TranslationDiffPanel testament={testament} />
+              </div>
+            </details>
           </Card>
 
           <Card title="Vocabulaire">

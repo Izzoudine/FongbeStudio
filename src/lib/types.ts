@@ -129,3 +129,27 @@ export type VocabularyReport = {
   total_hapaxes: number;
   non_fongbe_words: string[];
 };
+
+export type TranslationDiffBook = {
+  code: string;
+  name: string;
+  compared_chapters: number;
+  total_chapters: number;
+};
+
+export type LemmaConflict = {
+  lemma: string;
+  bible_variants: string[];
+  jw_variants: string[];
+};
+
+export type TranslationDiffReport = {
+  books_compared: TranslationDiffBook[];
+  bible_only: [string, number][];
+  bible_only_total: number;
+  jw_only: [string, number][];
+  jw_only_total: number;
+  lemma_conflicts: LemmaConflict[];
+  lemma_conflicts_total: number;
+  hint?: string;
+};

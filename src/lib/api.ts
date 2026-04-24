@@ -9,6 +9,7 @@ import type {
   SessionDetail,
   SessionRow,
   TestamentAnalysis,
+  TranslationDiffReport,
   VocabularyReport,
   WarmStatus,
 } from "./types";
@@ -94,6 +95,18 @@ export const api = {
 
   async getVocabulary(testament: "OT" | "NT"): Promise<VocabularyReport> {
     return handle(await authedFetch(`/api/analysis/vocabulary/${testament}`));
+  },
+
+  async getTranslationDiff(testament: "OT" | "NT"): Promise<TranslationDiffReport> {
+    return handle(await authedFetch(`/api/analysis/translation-diff/${testament}`));
+  },
+
+  async warmJw(): Promise<{ running: boolean; message: string }> {
+    return handle(await authedFetch("/api/analysis/warm-jw", { method: "POST" }));
+  },
+
+  async warmJwStatus(): Promise<WarmStatus> {
+    return handle(await authedFetch("/api/analysis/warm-jw/status"));
   },
 
   async warmAll(): Promise<{ running: boolean; message: string }> {
