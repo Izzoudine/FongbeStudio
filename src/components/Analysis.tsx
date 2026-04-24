@@ -1,7 +1,175 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import type { AnalysisResponse, Testament, TestamentAnalysis, WarmStatus } from "@/lib/types";
+import type {
+  AnalysisResponse,
+  Testament,
+  TestamentAnalysis,
+  VocabularyReport,
+  WarmStatus,
+} from "@/lib/types";
+
+function glosbeUrl(word: string) {
+  return `https://glosbe.com/fon/fr/${encodeURIComponent(word)}`;
+}
+
+function DictLookup({ word }: { word: string }) {
+  return (
+    <a
+      href={glosbeUrl(word)}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`Chercher "${word}" sur Glosbe`}
+      className="text-muted hover:text-accent"
+    >
+      🔍
+    </a>
+  );
+}
+
+function VocabularyPanel({ testament }: { testament: Testament }) {
+  const [data, setData] = useState<VocabularyReport | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setError(null);
+    api.getVocabulary(testament)
+      .then((d) => { if (alive) { setData(d); setLoading(false); } })
+      .catch((e) => { if (alive) { setError(e.message); setLoading(false); } });
+    return () => { alive = false; };
+  }, [testament]);
+
+  if (loading && !data) return <p className="text-sm text-muted">Extraction du vocabulaire…</p>;
+  if (error) return <p className="text-sm text-err">{error}</p>;
+  if (!data) return null;
+
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label="Types (mots uniques)" value={data.total_types.toLocaleString("fr-FR")} />
+        <Stat label="Tokens (occurrences)" value={data.total_tokens.toLocaleString("fr-FR")} />
+        <Stat label="Groupes de variantes" value={data.total_variant_groups.toLocaleString("fr-FR")} />
+        <Stat label="Hapax (1 occurrence)" value={data.total_hapaxes.toLocaleString("fr-FR")} />
+      </div>
+
+      <section>
+        <h4 className="text-xs uppercase text-muted mb-2">Top 200 mots par fréquence</h4>
+        <div className="-mx-3 overflow-x-auto px-3 md:mx-0 md:px-0">
+          <div className="grid grid-cols-2 gap-1.5 text-xs sm:grid-cols-3 md:grid-cols-4 font-mono">
+            {data.top_words.slice(0, 200).map(([word, n]) => (
+              <div
+                key={word}
+                className="flex items-center justify-between gap-2 rounded border border-border bg-panel2 px-2 py-1"
+              >
+                <span className="truncate" title={word}>{word}</span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-muted">{n.toLocaleString("fr-FR")}</span>
+                  <DictLookup word={word} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h4 className="text-xs uppercase text-muted mb-2">
+          Incohérences orthographiques — même mot, plusieurs variantes
+        </h4>
+        <p className="text-xs text-muted mb-3">
+          Groupes de formes partageant le même squelette une fois les tons enlevés.
+          Souvent une variante tonale légitime, parfois une faute de frappe.
+          Vérifie le dictionnaire pour trancher.
+        </p>
+        {data.variant_groups.length === 0 ? (
+          <p className="text-sm text-muted">Aucune incohérence détectée.</p>
+        ) : (
+          <div className="-mx-3 overflow-x-auto px-3 md:mx-0 md:px-0">
+            <table className="w-full text-sm min-w-[420px]">
+              <thead>
+                <tr className="text-muted text-xs uppercase">
+                  <th className="text-left font-normal py-1.5 pr-3">Lemme</th>
+                  <th className="text-left font-normal py-1.5">Variantes (fréquence)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.variant_groups.map((g) => (
+                  <tr key={g.lemma} className="border-t border-border align-top">
+                    <td className="py-1.5 pr-3 font-mono text-muted">{g.lemma}</td>
+                    <td className="py-1.5">
+                      <div className="flex flex-wrap gap-1.5">
+                        {g.variants.map(([w, n]) => (
+                          <span
+                            key={w}
+                            className="flex items-center gap-1 rounded border border-border bg-panel2 px-2 py-0.5 font-mono text-xs"
+                          >
+                            <span>{w}</span>
+                            <span className="text-muted">× {n}</span>
+                            <DictLookup word={w} />
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2">
+        <div>
+          <h4 className="text-xs uppercase text-muted mb-2">
+            Mots rares (hapax, 1 seule occurrence) — {data.total_hapaxes.toLocaleString("fr-FR")}
+          </h4>
+          <p className="text-xs text-muted mb-2">
+            Premiers 200 affichés. Un hapax dans un corpus de cette taille est suspect
+            (typo potentielle) — ou un terme très spécifique (nom propre, emprunt).
+          </p>
+          <div className="flex flex-wrap gap-1.5 font-mono text-xs">
+            {data.hapaxes_sample.map((w) => (
+              <span
+                key={w}
+                className="flex items-center gap-1 rounded border border-border bg-panel2 px-2 py-0.5"
+              >
+                <span>{w}</span>
+                <DictLookup word={w} />
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h4 className="text-xs uppercase text-muted mb-2">
+            Mots contenant des lettres hors alphabet FON13
+          </h4>
+          <p className="text-xs text-muted mb-2">
+            Q, R, ou autre caractère étranger. Soit un emprunt, soit une faute.
+          </p>
+          {data.non_fongbe_words.length === 0 ? (
+            <p className="text-sm text-muted">Aucun.</p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5 font-mono text-xs">
+              {data.non_fongbe_words.map((w) => (
+                <span
+                  key={w}
+                  className="flex items-center gap-1 rounded border border-err/40 bg-err/10 px-2 py-0.5 text-err"
+                >
+                  <span>{w}</span>
+                  <DictLookup word={w} />
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
 
 const NASAL_RULES = [
   { vowel: "an", example: "san" },
@@ -424,6 +592,23 @@ export function Analysis() {
                 <li key={i}>{r}</li>
               ))}
             </ul>
+          </Card>
+
+          <Card title="Vocabulaire">
+            <p className="text-sm text-muted mb-3">
+              Extraction des mots du corpus avec détection des variantes, hapax et emprunts.
+              Chaque mot a un lien <span className="font-mono">🔍</span> vers{" "}
+              <a href="https://glosbe.com/fon/fr" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Glosbe</a>{" "}
+              pour vérification manuelle.
+            </p>
+            <details>
+              <summary className="cursor-pointer text-sm hover:text-accent">
+                Charger le vocabulaire (~5-10s)
+              </summary>
+              <div className="mt-4">
+                <VocabularyPanel testament={testament} />
+              </div>
+            </details>
           </Card>
         </>
       )}

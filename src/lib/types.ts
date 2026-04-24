@@ -113,3 +113,19 @@ export type WarmStatus = {
   recent_errors: string[];
   remaining_if_started_now: number | null;
 };
+
+export type VariantGroup = {
+  lemma: string;
+  variants: [string, number][];
+};
+
+export type VocabularyReport = {
+  total_types: number;
+  total_tokens: number;
+  top_words: [string, number][];
+  variant_groups: VariantGroup[];
+  total_variant_groups: number;
+  hapaxes_sample: string[];
+  total_hapaxes: number;
+  non_fongbe_words: string[];
+};
