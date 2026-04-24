@@ -23,7 +23,7 @@ describe("api client", () => {
   it("getCatalog hits /api/catalog and returns the parsed body", async () => {
     fetchMock.mockReturnValue(ok([{ code: "GEN", name: "Bǐbɛ́mɛ", chapters: 50 }]));
     const out = await api.getCatalog();
-    expect(fetchMock).toHaveBeenCalledWith("/api/catalog");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/catalog");
     expect(out[0].code).toBe("GEN");
   });
 
@@ -73,19 +73,19 @@ describe("api client", () => {
   it("getChapter URL-encodes the book and chapter", async () => {
     fetchMock.mockReturnValue(ok({ status: "warming", book: "GEN", chapter: 18 }));
     await api.getChapter("GEN", 18);
-    expect(fetchMock).toHaveBeenCalledWith("/api/chapter/GEN/18");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/chapter/GEN/18");
   });
 
   it("getChapterStatus calls /status", async () => {
     fetchMock.mockReturnValue(ok({ status: "ready", error: null, title: "x" }));
     await api.getChapterStatus("GEN", 18);
-    expect(fetchMock).toHaveBeenCalledWith("/api/chapter/GEN/18/status");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/chapter/GEN/18/status");
   });
 
   it("getSession fetches the detail endpoint", async () => {
     fetchMock.mockReturnValue(ok({ session: { id: "s" }, segments: [] }));
     await api.getSession("s");
-    expect(fetchMock).toHaveBeenCalledWith("/api/session/s");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/session/s");
   });
 
   it("triggerExport POSTs with no body", async () => {
@@ -99,6 +99,6 @@ describe("api client", () => {
   it("exportStatus GETs the status endpoint", async () => {
     fetchMock.mockReturnValue(ok({ id: 1, session_id: "s", status: "ready" }));
     await api.exportStatus("sess-1");
-    expect(fetchMock).toHaveBeenCalledWith("/api/session/sess-1/export/status");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/session/sess-1/export/status");
   });
 });

@@ -169,18 +169,17 @@ export default function EditorPage({ params }: { params: Params }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [handleSplit, skipBy]);
 
-  // Beforeunload save
+  // Beforeunload warning — we can't sendBeacon because the Authorization
+  // header isn't supported on beacons. Best effort: warn the user.
   useEffect(() => {
-    const onUnload = () => {
+    const onUnload = (e: BeforeUnloadEvent) => {
       if (autosave.state === "dirty" || autosave.state === "saving") {
-        const payload = JSON.stringify({ segments });
-        navigator.sendBeacon(`/api/session/${sessionId}/segments`,
-          new Blob([payload], { type: "application/json" }));
+        e.preventDefault();
       }
     };
     window.addEventListener("beforeunload", onUnload);
     return () => window.removeEventListener("beforeunload", onUnload);
-  }, [segments, autosave.state, sessionId]);
+  }, [autosave.state]);
 
   async function runExport() {
     setExporting(true);
@@ -190,22 +189,15 @@ export default function EditorPage({ params }: { params: Params }) {
       for (let i = 0; i < 120; i++) {
         const s = await api.exportStatus(sessionId);
         if (s.status === "ready") {
-          const urls = api.exportUrls(sessionId);
           push("Export prêt — téléchargement…", "ok");
-          const res = await fetch(urls.bundle);
-          if (!res.ok) {
-            push(`Téléchargement échoué: ${res.status}`, "err");
-            return;
-          }
-          const blob = await res.blob();
-          const href = URL.createObjectURL(blob);
+          const { url } = await api.downloadBundle(sessionId);
           const a = document.createElement("a");
-          a.href = href;
+          a.href = url;
           a.download = `${chapter?.book ?? "dataset"}_${chapter?.chapter ?? ""}_dataset.zip`;
           document.body.appendChild(a);
           a.click();
           a.remove();
-          setTimeout(() => URL.revokeObjectURL(href), 1000);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
           return;
         }
         if (s.status === "failed") {
