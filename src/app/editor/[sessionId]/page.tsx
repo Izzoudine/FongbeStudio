@@ -102,23 +102,6 @@ export default function EditorPage({ params }: { params: Params }) {
     push("Segment créé", "ok");
   }, [segments, cursor, duration, push, markDirty]);
 
-  // Mark [0, cursor] as a skip region (empty-text segment).
-  // The slicer drops these from the export so the silent intro is excluded.
-  const handleSkipIntro = useCallback(() => {
-    if (!duration || cursor <= 0) {
-      push("Place le curseur après le silence initial", "err");
-      return;
-    }
-    if (segments.some((s) => s.start_ms < cursor)) {
-      push("Un segment existe déjà avant le curseur", "err");
-      return;
-    }
-    const skip = { idx: 0, start_ms: 0, end_ms: cursor, text: "" };
-    setSegments(reindex([skip, ...segments]));
-    markDirty();
-    push("Silence initial marqué (ignoré à l'export)", "ok");
-  }, [segments, cursor, duration, push, markDirty]);
-
   // Region drag → update segment bounds
   const handleRegionUpdate = useCallback((idx: number, start_ms: number, end_ms: number) => {
     setSegments((prev) => reindex(prev.map((s) =>
@@ -348,15 +331,7 @@ export default function EditorPage({ params }: { params: Params }) {
                 >
                   ✂ Split ici
                 </button>
-                <button
-                  type="button"
-                  onClick={handleSkipIntro}
-                  title="Marque [0 → curseur] comme silence à ignorer à l'export"
-                  className="rounded border border-border bg-transparent px-3 py-2 hover:bg-panel2"
-                >
-                  ⤴ Ignorer silence
-                </button>
-                <button
+<button
                   type="button"
                   onClick={handleClearAll}
                   className="rounded border border-border bg-transparent px-3 py-2 hover:bg-panel2"

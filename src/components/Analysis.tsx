@@ -9,24 +9,6 @@ import type {
   WarmStatus,
 } from "@/lib/types";
 
-function glosbeUrl(word: string) {
-  return `https://glosbe.com/fon/fr/${encodeURIComponent(word)}`;
-}
-
-function DictLookup({ word }: { word: string }) {
-  return (
-    <a
-      href={glosbeUrl(word)}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={`Chercher "${word}" sur Glosbe`}
-      className="text-muted hover:text-accent"
-    >
-      🔍
-    </a>
-  );
-}
-
 function VocabularyPanel({ testament }: { testament: Testament }) {
   const [data, setData] = useState<VocabularyReport | null>(null);
   const [loading, setLoading] = useState(false);
@@ -65,10 +47,7 @@ function VocabularyPanel({ testament }: { testament: Testament }) {
                 className="flex items-center justify-between gap-2 rounded border border-border bg-panel2 px-2 py-1"
               >
                 <span className="truncate" title={word}>{word}</span>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-muted">{n.toLocaleString("fr-FR")}</span>
-                  <DictLookup word={word} />
-                </div>
+                <span className="shrink-0 text-muted">{n.toLocaleString("fr-FR")}</span>
               </div>
             ))}
           </div>
@@ -108,7 +87,6 @@ function VocabularyPanel({ testament }: { testament: Testament }) {
                           >
                             <span>{w}</span>
                             <span className="text-muted">× {n}</span>
-                            <DictLookup word={w} />
                           </span>
                         ))}
                       </div>
@@ -134,10 +112,9 @@ function VocabularyPanel({ testament }: { testament: Testament }) {
             {data.hapaxes_sample.map((w) => (
               <span
                 key={w}
-                className="flex items-center gap-1 rounded border border-border bg-panel2 px-2 py-0.5"
+                className="rounded border border-border bg-panel2 px-2 py-0.5"
               >
-                <span>{w}</span>
-                <DictLookup word={w} />
+                {w}
               </span>
             ))}
           </div>
@@ -157,10 +134,9 @@ function VocabularyPanel({ testament }: { testament: Testament }) {
               {data.non_fongbe_words.map((w) => (
                 <span
                   key={w}
-                  className="flex items-center gap-1 rounded border border-err/40 bg-err/10 px-2 py-0.5 text-err"
+                  className="rounded border border-err/40 bg-err/10 px-2 py-0.5 text-err"
                 >
-                  <span>{w}</span>
-                  <DictLookup word={w} />
+                  {w}
                 </span>
               ))}
             </div>
@@ -596,10 +572,8 @@ export function Analysis() {
 
           <Card title="Vocabulaire">
             <p className="text-sm text-muted mb-3">
-              Extraction des mots du corpus avec détection des variantes, hapax et emprunts.
-              Chaque mot a un lien <span className="font-mono">🔍</span> vers{" "}
-              <a href="https://glosbe.com/fon/fr" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Glosbe</a>{" "}
-              pour vérification manuelle.
+              Extraction des mots du corpus avec détection des variantes orthographiques,
+              des hapax (mots à 1 occurrence) et des mots hors alphabet FON13.
             </p>
             <details>
               <summary className="cursor-pointer text-sm hover:text-accent">
