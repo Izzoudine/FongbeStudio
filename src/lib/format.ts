@@ -1,13 +1,14 @@
 /**
  * Strip bible verse numbers from a chapter text.
  *
- * Bible.com returns verses concatenated like "1Mawu ɖɔ ... 2É zé ta ...".
- * We also see numbered lists in longer chapters. The numbers are not part of
- * the Fongbe text and distract transcribers, so we drop any sequence of
- * digits. The text stays otherwise intact (punctuation, spaces, tone marks).
+ * Bible.com returns verses concatenated with the verse number glued to the
+ * next word: "1Mawu ɖɔ ... 2É zé ta ...". We only strip digits that are
+ * immediately followed by a letter (\p{L} with the u flag) — that matches
+ * verse markers like "1Đ" / "12M" but leaves isolated numbers alone (e.g.
+ * the chapter number in the title "Bǐbɛ́mɛ 1", or any standalone figure).
  */
 export function stripVerseNumbers(text: string): string {
-  return text.replace(/\d+/g, "").replace(/[ \t]{2,}/g, " ");
+  return text.replace(/\d+(?=\p{L})/gu, "").replace(/[ \t]{2,}/g, " ");
 }
 
 /**

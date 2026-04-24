@@ -8,8 +8,12 @@ describe("stripVerseNumbers", () => {
   it("keeps tone marks and punctuation intact", () => {
     expect(stripVerseNumbers("5Bǐbɛ́mɛ, wá! 6Mawú.")).toBe("Bǐbɛ́mɛ, wá! Mawú.");
   });
-  it("collapses double spaces left by stripped numbers", () => {
-    expect(stripVerseNumbers("ma 12 wu")).toBe("ma wu");
+  it("keeps standalone numbers (chapter titles, isolated counts)", () => {
+    expect(stripVerseNumbers("Bǐbɛ́mɛ 1")).toBe("Bǐbɛ́mɛ 1");
+    expect(stripVerseNumbers("ma 12 wu")).toBe("ma 12 wu");
+  });
+  it("strips multi-digit verse markers too", () => {
+    expect(stripVerseNumbers("12Mawu 123bǐbɛ́mɛ")).toBe("Mawu bǐbɛ́mɛ");
   });
 });
 
