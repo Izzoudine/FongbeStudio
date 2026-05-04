@@ -25,6 +25,23 @@ const otSample: TestamentAnalysis = {
     lookalikes: [],
     recommendations: ["Texte directement utilisable."],
   },
+  sentence_length: {
+    sentence_count: 320,
+    mean: 12.4,
+    median: 11,
+    min: 1,
+    max: 87,
+    p90: 24,
+    p99: 52,
+    histogram: [
+      { bucket: "1–5", count: 60 },
+      { bucket: "6–10", count: 110 },
+      { bucket: "11–20", count: 100 },
+      { bucket: "21–30", count: 35 },
+      { bucket: "31–50", count: 12 },
+      { bucket: "51+", count: 3 },
+    ],
+  },
 };
 
 const ntSample: TestamentAnalysis = {
@@ -181,6 +198,41 @@ describe("<Analysis />", () => {
 
     fireEvent.click(btn);
     await waitFor(() => expect(api.warmAll).toHaveBeenCalled());
+  });
+
+  it("renders sentence-length stats: mean, median, max", async () => {
+    render(<Analysis />);
+    const card = await screen.findByTestId("sentence-length-card");
+    // Mean uses fr-FR formatting (comma decimal): "12,4 mots"
+    expect(card).toHaveTextContent(/12,4/);
+    expect(card).toHaveTextContent(/mots/);
+    // Median, min, max are integers in this fixture
+    expect(card).toHaveTextContent("11");
+    expect(card).toHaveTextContent("87"); // longest sentence
+    expect(card).toHaveTextContent("1");  // shortest
+    // Histogram buckets
+    expect(card).toHaveTextContent("1–5");
+    expect(card).toHaveTextContent("51+");
+  });
+
+  it("shows an empty-state message in the sentence card when no sentences", async () => {
+    const sample: TestamentAnalysis = {
+      ...otSample,
+      sentence_length: {
+        sentence_count: 0,
+        mean: 0,
+        median: 0,
+        min: 0,
+        max: 0,
+        p90: 0,
+        p99: 0,
+        histogram: [],
+      },
+    };
+    vi.spyOn(api, "getAnalysis").mockResolvedValue({ OT: sample, NT: ntSample });
+    render(<Analysis />);
+    const card = await screen.findByTestId("sentence-length-card");
+    expect(card).toHaveTextContent(/Aucune phrase analysée/);
   });
 
   it("displays the live progress bar while warming is running", async () => {

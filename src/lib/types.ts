@@ -83,6 +83,17 @@ export type NormalizationReport = {
   recommendations: string[];
 };
 
+export type SentenceLengthStats = {
+  sentence_count: number;
+  mean: number;
+  median: number;
+  min: number;
+  max: number;
+  p90: number;
+  p99: number;
+  histogram: { bucket: string; count: number }[];
+};
+
 export type TestamentAnalysis = {
   books: BookAnalysis[];
   total_chapters: number;
@@ -95,6 +106,7 @@ export type TestamentAnalysis = {
   top_syllables: [string, number][];
   nasal_vowels: [string, number][];
   normalization: NormalizationReport;
+  sentence_length: SentenceLengthStats;
 };
 
 export type AnalysisResponse = {

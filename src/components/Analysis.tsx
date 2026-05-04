@@ -294,9 +294,22 @@ function fmtDuration(ms: number): string {
   return `${s}s`;
 }
 
-function Card({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
+function Card({
+  title,
+  children,
+  className = "",
+  testId,
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+  testId?: string;
+}) {
   return (
-    <section className={`rounded-lg border border-border bg-panel p-3 md:p-4 ${className}`}>
+    <section
+      className={`rounded-lg border border-border bg-panel p-3 md:p-4 ${className}`}
+      data-testid={testId}
+    >
       <h3 className="mb-3 text-xs uppercase tracking-wider text-muted">{title}</h3>
       {children}
     </section>
@@ -640,6 +653,96 @@ export function Analysis() {
               </div>
             </Card>
           </div>
+
+          <Card title="Longueur des phrases (mots par phrase)" testId="sentence-length-card">
+            <p className="text-sm text-muted mb-3">
+              Phrases délimitées par <span className="font-mono">. ! ? …</span> ou un retour à
+              la ligne. Les numéros de versets (collés au mot suivant dans bible.com) sont
+              retirés avant le comptage.
+            </p>
+            {data.sentence_length.sentence_count === 0 ? (
+              <p className="text-sm text-muted">
+                Aucune phrase analysée — le corpus est vide pour ce testament.
+              </p>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-4 mb-4 sm:grid-cols-4">
+                  <Stat
+                    label="Moyenne"
+                    value={`${data.sentence_length.mean.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} mots`}
+                  />
+                  <Stat
+                    label="Médiane"
+                    value={`${data.sentence_length.median.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} mots`}
+                  />
+                  <Stat
+                    label="Phrase la plus longue"
+                    value={`${data.sentence_length.max.toLocaleString("fr-FR")} mots`}
+                  />
+                  <Stat
+                    label="Phrase la plus courte"
+                    value={`${data.sentence_length.min.toLocaleString("fr-FR")} mots`}
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 mb-4 text-sm">
+                  <div className="rounded border border-border bg-panel2 p-2.5">
+                    <div className="text-xs uppercase text-muted mb-0.5">Phrases analysées</div>
+                    <div className="font-semibold tabular-nums">
+                      {data.sentence_length.sentence_count.toLocaleString("fr-FR")}
+                    </div>
+                  </div>
+                  <div className="rounded border border-border bg-panel2 p-2.5">
+                    <div className="text-xs uppercase text-muted mb-0.5">90ᵉ percentile</div>
+                    <div className="font-semibold tabular-nums">
+                      {data.sentence_length.p90.toLocaleString("fr-FR")} mots
+                    </div>
+                  </div>
+                  <div className="rounded border border-border bg-panel2 p-2.5">
+                    <div className="text-xs uppercase text-muted mb-0.5">99ᵉ percentile</div>
+                    <div className="font-semibold tabular-nums">
+                      {data.sentence_length.p99.toLocaleString("fr-FR")} mots
+                    </div>
+                  </div>
+                </div>
+
+                {data.sentence_length.histogram.length > 0 && (
+                  <>
+                    <h4 className="text-xs uppercase text-muted mb-2">Répartition par taille</h4>
+                    <div className="space-y-1.5">
+                      {(() => {
+                        const histMax = data.sentence_length.histogram.reduce(
+                          (m, h) => Math.max(m, h.count),
+                          0,
+                        );
+                        return data.sentence_length.histogram.map((h) => {
+                          const pct = histMax > 0 ? (h.count / histMax) * 100 : 0;
+                          const share =
+                            data.sentence_length.sentence_count > 0
+                              ? (h.count / data.sentence_length.sentence_count) * 100
+                              : 0;
+                          return (
+                            <div key={h.bucket} className="flex items-center gap-2 text-sm">
+                              <span className="w-14 font-mono tabular-nums">{h.bucket}</span>
+                              <div className="flex-1 h-2 rounded-full bg-panel2 overflow-hidden">
+                                <div
+                                  className="h-full bg-accent"
+                                  style={{ width: `${Math.min(100, pct)}%` }}
+                                />
+                              </div>
+                              <span className="w-28 text-right tabular-nums text-muted text-xs">
+                                {h.count.toLocaleString("fr-FR")} ({share.toFixed(1)}%)
+                              </span>
+                            </div>
+                          );
+                        });
+                      })()}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </Card>
 
           <Card title="Normalisation du texte pour l'ASR">
             <div className="grid gap-4 md:grid-cols-3 mb-4">
