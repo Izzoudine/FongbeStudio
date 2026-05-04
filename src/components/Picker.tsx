@@ -75,7 +75,7 @@ export function Picker() {
             role="tab"
             aria-selected={testament === t}
             onClick={() => setTestament(t)}
-            className={`px-3 py-2 text-sm sm:px-4 ${
+            className={`min-h-11 px-3 py-2 text-sm sm:px-4 ${
               testament === t
                 ? "bg-accent text-black font-semibold"
                 : "bg-transparent text-muted hover:bg-panel2"
@@ -103,7 +103,7 @@ export function Picker() {
             aria-label="book"
             value={book}
             onChange={(e) => { setBook(e.target.value); setChapter(1); }}
-            className="rounded border border-border bg-panel2 px-2.5 py-2.5 text-sm"
+            className="min-h-11 rounded border border-border bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"
           >
             {filteredBooks.map((b) => (
               <option key={b.code} value={b.code}>{b.code} — {b.name}</option>
@@ -116,7 +116,7 @@ export function Picker() {
             aria-label="chapter"
             value={chapter}
             onChange={(e) => setChapter(parseInt(e.target.value, 10))}
-            className="rounded border border-border bg-panel2 px-2.5 py-2.5 text-sm"
+            className="min-h-11 rounded border border-border bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"
           >
             {Array.from({ length: currentBook?.chapters ?? 0 }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>{n}</option>
@@ -130,7 +130,7 @@ export function Picker() {
           type="button"
           disabled={!book || loading}
           onClick={openEditor}
-          className="rounded bg-accent px-4 py-2.5 font-semibold text-black hover:bg-accent2 hover:text-white disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded bg-accent px-4 py-2.5 font-semibold text-black hover:bg-accent2 hover:text-white disabled:opacity-50"
         >
           {loading ? "…" : "Ouvrir l'éditeur"}
         </button>

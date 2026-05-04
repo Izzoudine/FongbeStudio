@@ -29,10 +29,10 @@ function LoginForm() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-4">
+    <main className="min-h-[100dvh] flex items-center justify-center p-4">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm rounded-xl border border-border bg-panel p-6 space-y-4"
+        className="w-full max-w-sm rounded-xl border border-border bg-panel p-5 space-y-4 sm:p-6"
       >
         <div>
           <h1 className="text-xl font-semibold">📖 Fongbe Dataset Studio</h1>
@@ -47,9 +47,10 @@ function LoginForm() {
             type="email"
             required
             autoComplete="email"
+            inputMode="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded border border-border bg-panel2 px-3 py-2.5 text-sm outline-none focus:border-accent"
+            className="min-h-11 rounded border border-border bg-panel2 px-3 py-2.5 text-base outline-none focus:border-accent sm:text-sm"
           />
         </label>
 
@@ -61,7 +62,7 @@ function LoginForm() {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded border border-border bg-panel2 px-3 py-2.5 text-sm outline-none focus:border-accent"
+            className="min-h-11 rounded border border-border bg-panel2 px-3 py-2.5 text-base outline-none focus:border-accent sm:text-sm"
           />
         </label>
 
@@ -74,7 +75,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded bg-accent px-4 py-2.5 font-semibold text-black hover:bg-accent2 hover:text-white disabled:opacity-50"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded bg-accent px-4 py-2.5 font-semibold text-black hover:bg-accent2 hover:text-white disabled:opacity-50"
         >
           {busy ? "Connexion…" : "Se connecter"}
         </button>

@@ -7,3 +7,17 @@ html, body {
   color: #e6e9ef;
   font-family: "Segoe UI", system-ui, sans-serif;
 }
+
+html, body {
+  overflow-x: hidden;
+}
+
+/* Make wavesurfer.js region resize handles wide enough to hit on touch.
+   Handles are exposed as Shadow DOM parts; we widen them only on coarse
+   pointers so desktop precision is unchanged. */
+@media (pointer: coarse) {
+  ::part(region-handle-left),
+  ::part(region-handle-right) {
+    width: 14px !important;
+  }
+}

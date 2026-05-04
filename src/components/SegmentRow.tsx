@@ -23,7 +23,7 @@ export function SegmentRow({ segment, onPlay, onTextChange, onDelete }: Props) {
       <button
         type="button"
         onClick={() => onPlay(segment)}
-        className="font-mono text-xs text-accent hover:text-accent2 pt-2 text-left"
+        className="inline-flex min-h-11 items-center font-mono text-xs text-accent hover:text-accent2 text-left"
         title="Lire depuis ce segment"
       >
         {fmtMs(segment.start_ms)} → {fmtMs(segment.end_ms)}
@@ -34,14 +34,14 @@ export function SegmentRow({ segment, onPlay, onTextChange, onDelete }: Props) {
         placeholder="Coller le texte correspondant…"
         value={segment.text}
         onChange={(e) => onTextChange(e.target.value)}
-        className="order-last w-full min-h-[48px] resize-y rounded border border-border bg-panel2 px-2 py-1.5 text-sm leading-snug font-sans outline-none focus:border-accent sm:order-none"
+        className="order-last w-full min-h-[48px] resize-y rounded border border-border bg-panel2 px-2 py-1.5 text-base leading-snug font-sans outline-none focus:border-accent sm:order-none sm:text-sm"
       />
 
       <button
         type="button"
         onClick={onDelete}
         aria-label="delete-segment"
-        className="ml-auto flex h-10 w-10 items-center justify-center rounded text-muted text-xl hover:bg-panel2 hover:text-err sm:ml-0"
+        className="ml-auto flex h-11 w-11 items-center justify-center rounded text-muted text-xl hover:bg-panel2 hover:text-err sm:ml-0"
       >
         ×
       </button>

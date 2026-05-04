@@ -41,13 +41,18 @@ export function Waveform({
     const regions = RegionsPlugin.create();
     regionsRef.current = regions;
 
+    // Tailwind md = 768px. Below that we shrink the waveform so it doesn't
+    // dominate short landscape phones / split-screen panes.
+    const isCompact =
+      typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
     const ws = WaveSurfer.create({
       container: containerRef.current,
       waveColor: "#4b5770",
       progressColor: "#6ea8ff",
       cursorColor: "#ffffff",
       cursorWidth: 2,
-      height: 120,
+      height: isCompact ? 80 : 120,
       barWidth: 2,
       barGap: 1,
       url: audioUrl,
@@ -115,5 +120,7 @@ export function Waveform({
     }
   }, [segments, onRegionUpdate]);
 
-  return <div ref={containerRef} className="rounded-md bg-panel2" />;
+  // touch-pan-y: lets the user vertically scroll the page by swiping over the
+  // waveform, while horizontal touches still drag/resize regions and seek.
+  return <div ref={containerRef} className="rounded-md bg-panel2 touch-pan-y" />;
 }

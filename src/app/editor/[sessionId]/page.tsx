@@ -211,12 +211,12 @@ export default function EditorPage({ params }: { params: Params }) {
   const isReady = chapter !== null && duration > 0;
 
   return (
-    <main className="h-screen flex flex-col relative">
+    <main className="h-[100dvh] flex flex-col relative overflow-x-hidden">
       {!isReady && (
         <div
           role="status"
           aria-live="polite"
-          className="absolute inset-0 z-50 flex items-center justify-center bg-bg/80 backdrop-blur-md"
+          className="absolute inset-0 z-50 flex items-center justify-center bg-bg/80 backdrop-blur-md p-4"
         >
           <div className="w-[min(420px,90vw)] rounded-2xl border border-border bg-panel/95 p-7 shadow-2xl">
             <div className="mb-5 flex items-center gap-3">
@@ -251,19 +251,25 @@ export default function EditorPage({ params }: { params: Params }) {
           </div>
         </div>
       )}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-4 py-3 md:px-5">
-        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold m-0 md:text-base">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-3 py-2.5 sm:px-4 sm:py-3 md:px-5">
+        <h1 className="min-w-0 flex-1 basis-full truncate text-sm font-semibold m-0 sm:basis-auto md:text-base">
           📖 {chapter?.title ?? "Chargement…"}
         </h1>
-        <div className="flex items-center gap-2 md:gap-4">
-          <span className={`font-mono text-xs ${saveClass}`} data-testid="autosave-status">
-            {saveLabel[autosave.state]}
+        <div className="flex items-center gap-1.5 sm:gap-2 md:gap-4">
+          <span
+            className={`font-mono text-xs ${saveClass}`}
+            data-testid="autosave-status"
+            title={saveLabel[autosave.state]}
+            aria-label={saveLabel[autosave.state]}
+          >
+            <span className="sm:hidden">{saveLabel[autosave.state].slice(0, 1)}</span>
+            <span className="hidden sm:inline">{saveLabel[autosave.state]}</span>
           </span>
           <button
             type="button"
             onClick={runExport}
             disabled={exporting}
-            className="rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2 disabled:opacity-50"
           >
             {exporting ? (
               <span>Export…</span>
@@ -276,7 +282,7 @@ export default function EditorPage({ params }: { params: Params }) {
           </button>
           <Link
             href="/"
-            className="rounded border border-border px-3 py-2 text-sm hover:bg-panel2"
+            className="inline-flex min-h-11 items-center rounded border border-border px-3 py-2 text-sm hover:bg-panel2"
             aria-label="Retour au picker"
           >
             <span className="sm:hidden">←</span>
@@ -304,14 +310,14 @@ export default function EditorPage({ params }: { params: Params }) {
                   type="button"
                   onClick={() => skipBy(-5)}
                   title="Reculer 5s (← ou Shift+← pour 1s)"
-                  className="rounded border border-border bg-transparent px-3 py-2 hover:bg-panel2"
+                  className="inline-flex min-h-11 items-center rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2"
                 >
                   ⏪ -5s
                 </button>
                 <button
                   type="button"
                   onClick={() => wsControl.current?.playPause()}
-                  className="rounded bg-accent px-4 py-2 font-semibold text-black hover:bg-accent2 hover:text-white"
+                  className="inline-flex min-h-11 items-center rounded bg-accent px-4 py-2 font-semibold text-black hover:bg-accent2 hover:text-white"
                 >
                   {playing ? "⏸ Pause" : "▶ Play"}
                 </button>
@@ -319,7 +325,7 @@ export default function EditorPage({ params }: { params: Params }) {
                   type="button"
                   onClick={() => skipBy(5)}
                   title="Avancer 5s (→ ou Shift+→ pour 1s)"
-                  className="rounded border border-border bg-transparent px-3 py-2 hover:bg-panel2"
+                  className="inline-flex min-h-11 items-center rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2"
                 >
                   +5s ⏩
                 </button>
@@ -327,18 +333,18 @@ export default function EditorPage({ params }: { params: Params }) {
                   type="button"
                   onClick={handleSplit}
                   title="Raccourci: S"
-                  className="rounded border border-border bg-transparent px-3 py-2 hover:bg-panel2"
+                  className="inline-flex min-h-11 items-center rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2"
                 >
                   ✂ Split ici
                 </button>
-<button
+                <button
                   type="button"
                   onClick={handleClearAll}
-                  className="rounded border border-border bg-transparent px-3 py-2 hover:bg-panel2"
+                  className="inline-flex min-h-11 items-center rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2"
                 >
-                  🗑 Effacer tout
+                  🗑 <span className="hidden sm:inline">Effacer tout</span>
                 </button>
-                <span className="ml-auto font-mono text-xs text-muted">
+                <span className="ml-auto font-mono text-xs text-muted whitespace-nowrap">
                   <span data-testid="current-time">{fmtMs(cursor)}</span>
                   {" / "}
                   <span data-testid="total-time">{fmtMs(duration)}</span>
@@ -363,12 +369,12 @@ export default function EditorPage({ params }: { params: Params }) {
           ))}
         </section>
 
-        <aside className="lg:col-start-2 lg:row-start-1 lg:row-span-2 overflow-y-auto border-t border-border bg-panel p-4 lg:border-t-0 lg:border-l">
+        <aside className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:min-h-0 overflow-y-auto border-t border-border bg-panel p-3 md:p-4 lg:border-t-0 lg:border-l">
           <details open className="lg:block">
-            <summary className="cursor-pointer list-none text-xs uppercase tracking-wider text-muted mb-2.5 lg:cursor-default">
+            <summary className="cursor-pointer list-none text-xs uppercase tracking-wider text-muted mb-2.5 min-h-11 flex items-center lg:cursor-default lg:min-h-0">
               <span className="lg:hidden">▸ </span>Texte complet
             </summary>
-            <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text">
+            <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[40vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
               {chapter ? stripVerseNumbers(chapter.text) : "…"}
             </pre>
           </details>

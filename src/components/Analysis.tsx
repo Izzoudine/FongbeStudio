@@ -433,7 +433,7 @@ export function Analysis() {
                 type="button"
                 onClick={startWarm}
                 disabled={starting}
-                className="shrink-0 rounded bg-accent px-4 py-2 text-sm font-semibold text-black hover:bg-accent2 hover:text-white disabled:opacity-50"
+                className="inline-flex min-h-11 shrink-0 items-center rounded bg-accent px-4 py-2 text-sm font-semibold text-black hover:bg-accent2 hover:text-white disabled:opacity-50"
               >
                 {starting ? "Démarrage…" : "Lancer le scan"}
               </button>
@@ -453,7 +453,7 @@ export function Analysis() {
         </section>
       )}
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="tablist" className="inline-flex rounded-md border border-border overflow-hidden">
           {(["OT", "NT"] as const).map((t) => (
             <button
@@ -462,13 +462,23 @@ export function Analysis() {
               role="tab"
               aria-selected={testament === t}
               onClick={() => setTestament(t)}
-              className={`px-4 py-2 text-sm ${
+              className={`min-h-11 px-3 py-2 text-sm sm:px-4 ${
                 testament === t
                   ? "bg-accent text-black font-semibold"
                   : "bg-transparent text-muted hover:bg-panel2"
               }`}
             >
-              {t === "OT" ? "Ancien Testament" : "Nouveau Testament"}
+              {t === "OT" ? (
+                <>
+                  <span className="sm:hidden">A.T.</span>
+                  <span className="hidden sm:inline">Ancien Testament</span>
+                </>
+              ) : (
+                <>
+                  <span className="sm:hidden">N.T.</span>
+                  <span className="hidden sm:inline">Nouveau Testament</span>
+                </>
+              )}
             </button>
           ))}
         </div>
