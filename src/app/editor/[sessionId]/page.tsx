@@ -84,12 +84,19 @@ export default function EditorPage({ params }: { params: Params }) {
 
   const markDirty = useCallback(() => autosave.markDirty(), [autosave]);
 
-  // Split at current cursor
+  // Split at current cursor.
+  //
+  // We read the time straight from wavesurfer instead of the `cursor` React
+  // state: on mobile a tap-to-seek doesn't fire `timeupdate` until playback
+  // starts, so `cursor` can lag at 0 and splitAt rejects with "cursor out of
+  // range". `currentTime()` is always the live playhead.
   const handleSplit = useCallback(() => {
     if (!duration) return;
+    const liveSec = wsControl.current?.currentTime();
+    const t_ms = Number.isFinite(liveSec) ? Math.round((liveSec as number) * 1000) : cursor;
     const res = splitAt(
       segments,
-      cursor,
+      t_ms,
       duration,
       (start_ms, end_ms, text) => ({ idx: 0, start_ms, end_ms, text })
     );
@@ -269,16 +276,11 @@ export default function EditorPage({ params }: { params: Params }) {
             type="button"
             onClick={runExport}
             disabled={exporting}
-            className="inline-flex min-h-11 items-center rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2 disabled:opacity-50"
+            aria-label={exporting ? "Export en cours" : "Télécharger le dataset (ZIP)"}
+            title={exporting ? "Export en cours…" : "Télécharger le dataset (ZIP)"}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border bg-transparent px-3 py-2 text-base hover:bg-panel2 disabled:opacity-50"
           >
-            {exporting ? (
-              <span>Export…</span>
-            ) : (
-              <>
-                <span className="sm:hidden">⬇ ZIP</span>
-                <span className="hidden sm:inline">Exporter (ZIP)</span>
-              </>
-            )}
+            {exporting ? <span className="text-sm">…</span> : <span aria-hidden>⬇</span>}
           </button>
           <Link
             href="/"
@@ -292,8 +294,8 @@ export default function EditorPage({ params }: { params: Params }) {
         </div>
       </header>
 
-      <div className="flex flex-col flex-1 min-h-0 lg:grid lg:grid-cols-[1fr_420px] lg:grid-rows-[auto_1fr]">
-        <section className="lg:col-start-1 lg:row-start-1 border-b border-border bg-panel p-3 md:p-4">
+      <div className="flex flex-col flex-1 min-h-0 lg:grid lg:grid-cols-[1fr_480px] lg:grid-rows-[auto_1fr]">
+        <section className="lg:col-start-1 lg:row-start-1 border-b border-border bg-panel px-2 py-2 md:p-4">
           {chapter && (
             <>
               <Waveform
@@ -305,46 +307,53 @@ export default function EditorPage({ params }: { params: Params }) {
                 onPlayState={setPlaying}
                 controlRef={wsControl}
               />
-              <div className="flex flex-wrap gap-2 mt-2.5 items-center">
+              <div className="flex flex-nowrap gap-1.5 mt-2.5 items-center sm:gap-2">
                 <button
                   type="button"
                   onClick={() => skipBy(-5)}
+                  aria-label="Reculer de 5 secondes"
                   title="Reculer 5s (← ou Shift+← pour 1s)"
-                  className="inline-flex min-h-11 items-center rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border bg-transparent text-base hover:bg-panel2"
                 >
-                  ⏪ -5s
+                  <span aria-hidden>⏪</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => wsControl.current?.playPause()}
-                  className="inline-flex min-h-11 items-center rounded bg-accent px-4 py-2 font-semibold text-black hover:bg-accent2 hover:text-white"
+                  aria-label={playing ? "Pause" : "Lecture"}
+                  title={playing ? "Pause (Espace)" : "Lecture (Espace)"}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded bg-accent text-base font-semibold text-black hover:bg-accent2 hover:text-white"
                 >
-                  {playing ? "⏸ Pause" : "▶ Play"}
+                  <span aria-hidden>{playing ? "⏸" : "▶"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => skipBy(5)}
+                  aria-label="Avancer de 5 secondes"
                   title="Avancer 5s (→ ou Shift+→ pour 1s)"
-                  className="inline-flex min-h-11 items-center rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border bg-transparent text-base hover:bg-panel2"
                 >
-                  +5s ⏩
+                  <span aria-hidden>⏩</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleSplit}
-                  title="Raccourci: S"
-                  className="inline-flex min-h-11 items-center rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2"
+                  aria-label="Découper au curseur"
+                  title="Découper ici (S)"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border bg-transparent text-base hover:bg-panel2"
                 >
-                  ✂ Split ici
+                  <span aria-hidden>✂️</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleClearAll}
-                  className="inline-flex min-h-11 items-center rounded border border-border bg-transparent px-3 py-2 text-sm hover:bg-panel2"
+                  aria-label="Effacer tous les segments"
+                  title="Effacer tous les segments"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border bg-transparent text-base hover:bg-panel2 hover:text-err"
                 >
-                  🗑 <span className="hidden sm:inline">Effacer tout</span>
+                  <span aria-hidden>🧹</span>
                 </button>
-                <span className="ml-auto font-mono text-xs text-muted whitespace-nowrap">
+                <span className="ml-auto font-mono text-[11px] text-muted whitespace-nowrap sm:text-xs">
                   <span data-testid="current-time">{fmtMs(cursor)}</span>
                   {" / "}
                   <span data-testid="total-time">{fmtMs(duration)}</span>
@@ -374,7 +383,7 @@ export default function EditorPage({ params }: { params: Params }) {
             <summary className="cursor-pointer list-none text-xs uppercase tracking-wider text-muted mb-2.5 min-h-11 flex items-center lg:cursor-default lg:min-h-0">
               <span className="lg:hidden">▸ </span>Texte complet
             </summary>
-            <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[40vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
+            <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[55vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
               {chapter ? stripVerseNumbers(chapter.text) : "…"}
             </pre>
           </details>

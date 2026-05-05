@@ -41,8 +41,9 @@ export function Waveform({
     const regions = RegionsPlugin.create();
     regionsRef.current = regions;
 
-    // Tailwind md = 768px. Below that we shrink the waveform so it doesn't
-    // dominate short landscape phones / split-screen panes.
+    // Tailwind md = 768px. Below that we shrink the waveform aggressively so
+    // the chapter text below stays comfortably visible on short landscape
+    // phones / split-screen panes.
     const isCompact =
       typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 
@@ -52,7 +53,7 @@ export function Waveform({
       progressColor: "#6ea8ff",
       cursorColor: "#ffffff",
       cursorWidth: 2,
-      height: isCompact ? 80 : 120,
+      height: isCompact ? 64 : 120,
       barWidth: 2,
       barGap: 1,
       url: audioUrl,
