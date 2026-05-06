@@ -8,6 +8,7 @@ import type {
   Segment,
   SessionDetail,
   SessionRow,
+  SessionSummary,
   TestamentAnalysis,
   TranslationDiffReport,
   VocabularyReport,
@@ -60,11 +61,18 @@ export const api = {
   },
 
   async createSession(book: string, chapter: number, user_email?: string): Promise<SessionRow> {
+    // Idempotent server-side: returns the user's existing active session
+    // for (book, chapter) if any, else creates a new one. Lets users
+    // resume their work from a different device.
     return handle(await authedFetch("/api/session", {
       method: "POST",
       headers: jsonHeaders,
       body: JSON.stringify({ book, chapter, user_email: user_email ?? null }),
     }));
+  },
+
+  async listSessions(): Promise<SessionSummary[]> {
+    return handle(await authedFetch("/api/session"));
   },
 
   async getSession(id: string): Promise<SessionDetail> {

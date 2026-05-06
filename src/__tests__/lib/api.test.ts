@@ -101,4 +101,24 @@ describe("api client", () => {
     await api.exportStatus("sess-1");
     expect(fetchMock.mock.calls[0][0]).toBe("/api/session/sess-1/export/status");
   });
+
+  it("listSessions GETs /api/session and parses the array", async () => {
+    fetchMock.mockReturnValue(
+      ok([
+        {
+          id: "sess-a",
+          book: "GEN",
+          chapter: 1,
+          status: "active",
+          created_at: "2026-05-01T10:00:00Z",
+          updated_at: "2026-05-01T10:30:00Z",
+          segment_count: 5,
+        },
+      ])
+    );
+    const out = await api.listSessions();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/session");
+    expect(out).toHaveLength(1);
+    expect(out[0].segment_count).toBe(5);
+  });
 });

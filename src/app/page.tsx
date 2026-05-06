@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InProgressSessions } from "@/components/InProgressSessions";
 import { Picker } from "@/components/Picker";
 import { UserMenu } from "@/components/UserMenu";
 
@@ -19,6 +20,7 @@ export default function HomePage() {
           <UserMenu />
         </div>
       </header>
+      <InProgressSessions />
       <Picker />
     </main>
   );

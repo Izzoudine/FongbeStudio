@@ -54,6 +54,16 @@ export type SessionDetail = {
   segments: Segment[];
 };
 
+export type SessionSummary = {
+  id: string;
+  book: string;
+  chapter: number;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  segment_count: number;
+};
+
 export type ExportStatus = {
   id: number;
   session_id: string;
