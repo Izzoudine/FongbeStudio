@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { fmtMs, reindex, splitAt, stripVerseNumbers } from "@/lib/format";
+import {
+  fmtMs,
+  parseUtcMs,
+  reindex,
+  relativeTimeFrom,
+  splitAt,
+  stripVerseNumbers,
+} from "@/lib/format";
 
 describe("stripVerseNumbers", () => {
   it("removes concatenated verse numbers from bible.com text", () => {
@@ -108,5 +115,62 @@ describe("splitAt", () => {
     // Cursor at 5000 is at the boundary (not inside, not after last_end=5000)
     const res = splitAt(initial, 5000, 10000, make);
     expect(res.changed).toBe(false);
+  });
+});
+
+describe("parseUtcMs", () => {
+  const NOON_UTC = Date.UTC(2026, 4, 11, 12, 0, 0);
+
+  it("parses a Z-suffixed timestamp as UTC", () => {
+    expect(parseUtcMs("2026-05-11T12:00:00Z")).toBe(NOON_UTC);
+  });
+
+  it("parses an explicit +00:00 offset as UTC", () => {
+    expect(parseUtcMs("2026-05-11T12:00:00+00:00")).toBe(NOON_UTC);
+  });
+
+  it("treats a no-offset timestamp as UTC (not local) — the SQLite case", () => {
+    // This is the bug: the backend's naive datetime arrives without an
+    // offset; a plain `new Date()` would read it as local time. parseUtcMs
+    // forces UTC, so the value matches the Z-suffixed one regardless of the
+    // machine's timezone.
+    expect(parseUtcMs("2026-05-11T12:00:00")).toBe(NOON_UTC);
+    expect(parseUtcMs("2026-05-11T12:00:00.123456")).toBe(NOON_UTC + 123);
+  });
+
+  it("handles a non-zero offset correctly", () => {
+    // 14:00 at +02:00 == 12:00 UTC
+    expect(parseUtcMs("2026-05-11T14:00:00+02:00")).toBe(NOON_UTC);
+  });
+});
+
+describe("relativeTimeFrom", () => {
+  const now = Date.UTC(2026, 4, 11, 12, 0, 0);
+
+  it("says 'à l'instant' for something just saved", () => {
+    expect(relativeTimeFrom("2026-05-11T11:59:40Z", now)).toBe("à l'instant");
+  });
+
+  it("counts in minutes under an hour", () => {
+    expect(relativeTimeFrom("2026-05-11T11:55:00Z", now)).toBe("il y a 5 min");
+    expect(relativeTimeFrom("2026-05-11T11:18:00Z", now)).toBe("il y a 42 min");
+  });
+
+  it("counts in hours between 1h and a day", () => {
+    expect(relativeTimeFrom("2026-05-11T09:00:00Z", now)).toBe("il y a 3 h");
+  });
+
+  it("counts in days beyond 24h", () => {
+    expect(relativeTimeFrom("2026-05-09T12:00:00Z", now)).toBe("il y a 2 j");
+  });
+
+  it("a no-offset timestamp 5 min ago still reads 'il y a 5 min', not hours", () => {
+    // The reported bug: "je viens de finir et ça met il y a 1 heure".
+    // With the naive-string treated as UTC, this is fixed.
+    expect(relativeTimeFrom("2026-05-11T11:55:00", now)).toBe("il y a 5 min");
+  });
+
+  it("returns '' for an unparseable timestamp", () => {
+    expect(relativeTimeFrom("not-a-date", now)).toBe("");
   });
 });

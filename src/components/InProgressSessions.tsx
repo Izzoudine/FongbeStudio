@@ -2,20 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { relativeTimeFrom } from "@/lib/format";
 import type { SessionSummary } from "@/lib/types";
-
-function _relativeTime(iso: string): string {
-  const t = new Date(iso).getTime();
-  if (!Number.isFinite(t)) return "";
-  const diff = Date.now() - t;
-  const min = Math.round(diff / 60000);
-  if (min < 1) return "à l'instant";
-  if (min < 60) return `il y a ${min} min`;
-  const hr = Math.round(min / 60);
-  if (hr < 24) return `il y a ${hr} h`;
-  const d = Math.round(hr / 24);
-  return `il y a ${d} j`;
-}
 
 export function InProgressSessions() {
   const [sessions, setSessions] = useState<SessionSummary[] | null>(null);
@@ -66,7 +54,7 @@ export function InProgressSessions() {
                 <span className="block truncate text-xs text-muted">
                   {s.segment_count} segment{s.segment_count > 1 ? "s" : ""}
                   {" · "}
-                  {_relativeTime(s.updated_at)}
+                  {relativeTimeFrom(s.updated_at)}
                 </span>
               </span>
               <span aria-hidden className="text-muted">→</span>

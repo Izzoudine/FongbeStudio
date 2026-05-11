@@ -23,6 +23,34 @@ export function fmtMs(ms: number): string {
 }
 
 /**
+ * Parse a backend timestamp as UTC. Backend rows are always stored in UTC,
+ * but SQLite can hand back a string with no timezone offset — and a browser
+ * parsing a no-offset ISO string treats it as *local* time, skewing every
+ * relative-time label by the user's UTC offset. If the string carries no
+ * offset, force UTC by appending "Z".
+ */
+export function parseUtcMs(iso: string): number {
+  const hasTz = /([zZ]|[+-]\d{2}:?\d{2})$/.test(iso.trim());
+  return new Date(hasTz ? iso : `${iso}Z`).getTime();
+}
+
+/**
+ * Human "il y a …" label for a backend timestamp. `now` is injectable for
+ * tests. Returns "" if the timestamp is unparseable.
+ */
+export function relativeTimeFrom(iso: string, now: number = Date.now()): string {
+  const t = parseUtcMs(iso);
+  if (!Number.isFinite(t)) return "";
+  const diffMin = Math.round((now - t) / 60_000);
+  if (diffMin < 1) return "à l'instant";
+  if (diffMin < 60) return `il y a ${diffMin} min`;
+  const hr = Math.round(diffMin / 60);
+  if (hr < 24) return `il y a ${hr} h`;
+  const d = Math.round(hr / 24);
+  return `il y a ${d} j`;
+}
+
+/**
  * Rebuild contiguous 1-based indices after sorting segments by start_ms.
  */
 export function reindex<T extends { idx: number; start_ms: number }>(segments: T[]): T[] {
