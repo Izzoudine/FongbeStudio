@@ -128,8 +128,8 @@ export default function EditorPage({ params }: { params: Params }) {
   }, [markDirty]);
 
   const handlePlaySegment = useCallback((seg: Segment) => {
-    wsControl.current?.setTime(seg.start_ms / 1000);
-    wsControl.current?.play();
+    // Play only this segment's audio and stop at its end — same on web & mobile.
+    wsControl.current?.playSegment(seg.start_ms / 1000, seg.end_ms / 1000);
   }, []);
 
   const handleClearAll = useCallback(() => {

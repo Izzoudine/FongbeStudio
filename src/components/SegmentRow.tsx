@@ -24,7 +24,7 @@ export function SegmentRow({ segment, onPlay, onTextChange, onDelete }: Props) {
         type="button"
         onClick={() => onPlay(segment)}
         className="inline-flex min-h-11 items-center font-mono text-xs text-accent hover:text-accent2 text-left"
-        title="Lire depuis ce segment"
+        title="Lire ce segment (s'arrête à la fin)"
       >
         {fmtMs(segment.start_ms)} → {fmtMs(segment.end_ms)}
       </button>

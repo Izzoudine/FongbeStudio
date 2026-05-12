@@ -19,6 +19,8 @@ export type WaveformControl = {
   currentTime: () => number;
   setTime: (seconds: number) => void;
   play: () => void;
+  /** Play only [startSec, endSec] and pause when the end is reached. */
+  playSegment: (startSec: number, endSec: number) => void;
 };
 
 export function Waveform({
@@ -34,6 +36,10 @@ export function Waveform({
   const wsRef = useRef<WaveSurfer | null>(null);
   const regionsRef = useRef<ReturnType<typeof RegionsPlugin.create> | null>(null);
   const regionMapRef = useRef<Map<number, Region>>(new Map());
+  // When set, playback pauses once the playhead reaches this time (seconds).
+  // Used by playSegment() to clip playback to a single segment. Cleared by
+  // any manual play / seek so the main transport keeps its normal behaviour.
+  const stopAtRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -65,19 +71,50 @@ export function Waveform({
     wsRef.current = ws;
 
     ws.on("ready", () => onReady(Math.round(ws.getDuration() * 1000)));
-    ws.on("timeupdate", (t) => onTime(Math.round(t * 1000)));
+    ws.on("timeupdate", (t) => {
+      onTime(Math.round(t * 1000));
+      // Segment-clipped playback: stop as soon as we cross the boundary.
+      const boundary = stopAtRef.current;
+      if (boundary != null && t >= boundary) {
+        stopAtRef.current = null;
+        ws.pause();
+      }
+    });
     ws.on("play", () => onPlayState(true));
     ws.on("pause", () => onPlayState(false));
+    // The audio ended naturally — no segment boundary left to enforce.
+    ws.on("finish", () => {
+      stopAtRef.current = null;
+    });
+
+    const clearBoundary = () => {
+      stopAtRef.current = null;
+    };
 
     controlRef.current = {
-      playPause: () => ws.playPause(),
+      playPause: () => {
+        clearBoundary();
+        ws.playPause();
+      },
       currentTime: () => ws.getCurrentTime(),
-      setTime: (s) => ws.setTime(s),
-      play: () => ws.play(),
+      setTime: (s) => {
+        clearBoundary();
+        ws.setTime(s);
+      },
+      play: () => {
+        clearBoundary();
+        ws.play();
+      },
+      playSegment: (startSec: number, endSec: number) => {
+        stopAtRef.current = endSec;
+        ws.setTime(startSec);
+        ws.play();
+      },
     };
 
     return () => {
       controlRef.current = null;
+      stopAtRef.current = null;
       ws.destroy();
       wsRef.current = null;
       regionsRef.current = null;
