@@ -41,7 +41,7 @@ const { FakeWaveSurfer, addRegionSpy } = vi.hoisted(() => {
       this._time = s;
       this.emit("timeupdate", s);
     });
-    play = vi.fn(() => {
+    play = vi.fn((_start?: number, _end?: number) => {
       this.emit("play");
       return Promise.resolve();
     });
@@ -115,11 +115,12 @@ beforeEach(() => {
 // ── tests ────────────────────────────────────────────────────────────────
 
 describe("<Waveform /> — playSegment clips playback to one segment", () => {
-  it("seeks to the segment start and starts playing", () => {
+  it("plays the [start, end] range natively (atomic seek + clipped play)", () => {
     const { control, ws } = setup();
     control.playSegment(10, 15);
-    expect(ws.setTime).toHaveBeenCalledWith(10);
-    expect(ws.play).toHaveBeenCalled();
+    // Native range play seeks and stops at `end` in one call — no separate
+    // setTime() that could be reset before playback on iOS Safari.
+    expect(ws.play).toHaveBeenCalledWith(10, 15);
   });
 
   it("pauses exactly when the playhead reaches the segment end", () => {

@@ -116,9 +116,13 @@ export function Waveform({
         ws.play();
       },
       playSegment: (startSec: number, endSec: number) => {
+        // Play just [startSec, endSec] using wavesurfer's native range play,
+        // which seeks and stops at `end` in one atomic call. The old
+        // setTime()-then-play() pair raced on iOS Safari: the seek was reset
+        // before playback began, so it played from 0 instead of the segment.
+        // stopAtRef stays as a belt-and-suspenders boundary (and drives tests).
         stopAtRef.current = endSec;
-        ws.setTime(startSec);
-        ws.play();
+        ws.play(startSec, endSec);
       },
     };
 
