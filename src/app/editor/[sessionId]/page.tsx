@@ -1,7 +1,8 @@
 "use client";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { api, ApiError } from "@/lib/api";
 import { fmtMs, reindex, splitAt, stripVerseNumbers } from "@/lib/format";
 import type { ChapterReady, Segment } from "@/lib/types";
 import { Waveform, type WaveformControl } from "@/components/Waveform";
@@ -58,6 +59,7 @@ function LoadingStep({ label, state }: { label: string; state: "pending" | "acti
 export default function EditorPage({ params }: { params: Params }) {
   const { sessionId } = use(params);
   const { push } = useToast();
+  const router = useRouter();
 
   const [chapter, setChapter] = useState<ChapterReady | null>(null);
   const [segments, setSegments] = useState<Segment[]>([]);
@@ -87,8 +89,19 @@ export default function EditorPage({ params }: { params: Params }) {
 
   // Autosave
   const save = useCallback(async (segs: Segment[]) => {
-    await api.saveSegments(sessionId, segs);
-  }, [sessionId]);
+    try {
+      await api.saveSegments(sessionId, segs);
+    } catch (e) {
+      // api.ts already tried a token refresh + retry. A surviving 401 means
+      // the login session is truly dead — bounce to login and return to this
+      // chapter. The last successful autosave is safe on the server.
+      if (e instanceof ApiError && e.status === 401) {
+        push("Session expirée — reconnecte-toi pour continuer", "err");
+        router.replace(`/login?next=${encodeURIComponent(`/editor/${sessionId}`)}`);
+      }
+      throw e; // let useAutosave flag the error state
+    }
+  }, [sessionId, push, router]);
   const autosave = useAutosave(segments, save, 3000);
 
   const markDirty = useCallback(() => autosave.markDirty(), [autosave]);

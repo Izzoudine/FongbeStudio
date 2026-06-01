@@ -1,11 +1,29 @@
 import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+
+// Controllable fake Supabase auth so we can drive token refresh on 401.
+const { authMock } = vi.hoisted(() => ({
+  authMock: {
+    getSession: vi.fn(),
+    refreshSession: vi.fn(),
+  },
+}));
+vi.mock("@/lib/supabase/client", () => ({
+  createClient: () => ({ auth: authMock }),
+}));
 
 const fetchMock = vi.fn();
+
+function unauthorized() {
+  return Promise.resolve(new Response("nope", { status: 401, statusText: "Unauthorized" }));
+}
 
 beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
+  // Default: a logged-in user with a token; no 401, so refresh never fires.
+  authMock.getSession.mockReset().mockResolvedValue({ data: { session: { access_token: "tok" } } });
+  authMock.refreshSession.mockReset().mockResolvedValue({ data: { session: null }, error: null });
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -120,5 +138,40 @@ describe("api client", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("/api/session");
     expect(out).toHaveLength(1);
     expect(out[0].segment_count).toBe(5);
+  });
+
+  it("forwards the Supabase access token as a Bearer header", async () => {
+    fetchMock.mockReturnValue(ok({ ok: true, count: 0, updated_at: "x" }));
+    await api.saveSegments("s", []);
+    const headers = fetchMock.mock.calls[0][1].headers as Record<string, string>;
+    expect(headers.Authorization).toBe("Bearer tok");
+  });
+
+  it("refreshes the token and retries once on a 401 (expired access token)", async () => {
+    // refreshSession succeeds and rotates the stored token to "fresh".
+    authMock.refreshSession.mockImplementation(async () => {
+      authMock.getSession.mockResolvedValue({ data: { session: { access_token: "fresh" } } });
+      return { data: { session: { access_token: "fresh" } }, error: null };
+    });
+    fetchMock
+      .mockReturnValueOnce(unauthorized())
+      .mockReturnValueOnce(ok({ ok: true, count: 0, updated_at: "x" }));
+
+    await api.saveSegments("s", []);
+
+    expect(authMock.refreshSession).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const retryHeaders = fetchMock.mock.calls[1][1].headers as Record<string, string>;
+    expect(retryHeaders.Authorization).toBe("Bearer fresh"); // retry used the refreshed token
+  });
+
+  it("throws ApiError(401) without retrying when the refresh also fails (dead session)", async () => {
+    authMock.refreshSession.mockResolvedValue({ data: { session: null }, error: { message: "dead" } });
+    fetchMock.mockImplementation(() => unauthorized()); // fresh Response per call
+
+    await expect(api.saveSegments("s", [])).rejects.toBeInstanceOf(ApiError);
+    await expect(api.saveSegments("s", [])).rejects.toMatchObject({ status: 401 });
+    // One initial attempt per call, no retry (refresh failed) — 2 calls total.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

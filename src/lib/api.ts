@@ -15,12 +15,23 @@ import type {
   WarmStatus,
 } from "./types";
 
-async function authHeaders(): Promise<Record<string, string>> {
-  // Browser-only: grab the current Supabase session and forward its JWT to
-  // the FastAPI backend. Server components don't call api.ts.
-  if (typeof window === "undefined") return {};
+type SupabaseClient = ReturnType<typeof createClient>;
+
+function browserClient(): SupabaseClient | null {
+  // Browser-only: server components don't call api.ts. createClient can throw
+  // if the public env vars are missing (e.g. in tests) — treat that as "no
+  // auth" rather than crashing the request.
+  if (typeof window === "undefined") return null;
   try {
-    const supabase = createClient();
+    return createClient();
+  } catch {
+    return null;
+  }
+}
+
+async function tokenHeader(supabase: SupabaseClient | null): Promise<Record<string, string>> {
+  if (!supabase) return {};
+  try {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
     return token ? { Authorization: `Bearer ${token}` } : {};
@@ -30,17 +41,45 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 async function authedFetch(input: string, init: RequestInit = {}): Promise<Response> {
-  const auth = await authHeaders();
-  return fetch(input, {
-    ...init,
-    headers: { ...(init.headers as Record<string, string> | undefined), ...auth },
-  });
+  const supabase = browserClient();
+  const send = async () => {
+    const auth = await tokenHeader(supabase);
+    return fetch(input, {
+      ...init,
+      headers: { ...(init.headers as Record<string, string> | undefined), ...auth },
+    });
+  };
+
+  let res = await send();
+  if (res.status === 401 && supabase) {
+    // The access token has almost certainly just expired (Supabase tokens
+    // last ~1h). getSession() doesn't always refresh a backgrounded tab, so
+    // autosave would loop on 401 forever. Force a refresh and retry once. If
+    // the refresh token is also dead, refreshSession errors and we surface
+    // the 401 — the caller can send the user back to login.
+    const { data, error } = await supabase.auth.refreshSession();
+    if (!error && data.session) {
+      res = await send();
+    }
+  }
+  return res;
+}
+
+/** Error thrown by `handle` on a non-2xx response; carries the HTTP status so
+ *  callers can react to auth failures (401) specifically. */
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
 }
 
 async function handle<T>(r: Response): Promise<T> {
   if (!r.ok) {
     const body = await r.text();
-    throw new Error(`${r.status} ${r.statusText}: ${body}`);
+    throw new ApiError(r.status, `${r.status} ${r.statusText}: ${body}`);
   }
   return r.json() as Promise<T>;
 }
