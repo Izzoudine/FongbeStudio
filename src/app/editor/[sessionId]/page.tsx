@@ -258,7 +258,10 @@ export default function EditorPage({ params }: { params: Params }) {
           </div>
         </div>
       )}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-3 py-2.5 sm:px-4 sm:py-3 md:px-5">
+      {/* z-[60] keeps the header (and its Accueil escape hatch) above the
+          loading overlay (z-50), so the user is never trapped on a chapter
+          that's slow to load. */}
+      <header className="relative z-[60] flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-3 py-2.5 sm:px-4 sm:py-3 md:px-5">
         <h1 className="min-w-0 flex-1 basis-full truncate text-sm font-semibold m-0 sm:basis-auto md:text-base">
           📖 {chapter?.title ?? "Chargement…"}
         </h1>
@@ -284,11 +287,12 @@ export default function EditorPage({ params }: { params: Params }) {
           </button>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center rounded border border-border px-3 py-2 text-sm hover:bg-panel2"
-            aria-label="Retour au picker"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded border border-border px-2.5 py-2 text-sm hover:bg-panel2 sm:px-3"
+            aria-label="Retour au tableau de bord"
+            title="Retour au tableau de bord"
           >
-            <span className="sm:hidden">←</span>
-            <span className="hidden sm:inline">← Picker</span>
+            <span aria-hidden>🏠</span>
+            <span>Accueil</span>
           </Link>
           <UserMenu />
         </div>

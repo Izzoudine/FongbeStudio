@@ -18,6 +18,6 @@ html, body {
 @media (pointer: coarse) {
   ::part(region-handle-left),
   ::part(region-handle-right) {
-    width: 14px !important;
+    width: 24px !important;
   }
 }

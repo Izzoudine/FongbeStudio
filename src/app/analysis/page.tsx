@@ -10,11 +10,12 @@ export default function AnalysisPage() {
         <div className="flex items-center gap-1.5 sm:gap-3">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center rounded border border-border px-3 py-2 text-sm hover:bg-panel2"
-            aria-label="Retour au picker"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded border border-border px-2.5 py-2 text-sm hover:bg-panel2 sm:px-3"
+            aria-label="Retour au tableau de bord"
+            title="Retour au tableau de bord"
           >
-            <span className="sm:hidden">←</span>
-            <span className="hidden sm:inline">← Picker</span>
+            <span aria-hidden>🏠</span>
+            <span>Accueil</span>
           </Link>
           <UserMenu />
         </div>
