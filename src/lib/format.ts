@@ -23,6 +23,16 @@ export function fmtMs(ms: number): string {
 }
 
 /**
+ * Format a millisecond span as a human-readable duration, e.g. 3500 → "3.500 s".
+ * Shown next to a segment's start/end timestamps so the user sees how long it
+ * lasts without doing the subtraction in their head.
+ */
+export function fmtDurationMs(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return "0.000 s";
+  return `${(ms / 1000).toFixed(3)} s`;
+}
+
+/**
  * Parse a backend timestamp as UTC. Backend rows are always stored in UTC,
  * but SQLite can hand back a string with no timezone offset — and a browser
  * parsing a no-offset ISO string treats it as *local* time, skewing every

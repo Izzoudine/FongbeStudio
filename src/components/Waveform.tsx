@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import WaveSurfer from "wavesurfer.js";
 import RegionsPlugin, { type Region } from "wavesurfer.js/dist/plugins/regions.esm.js";
 import type { Segment } from "@/lib/types";
@@ -40,6 +40,13 @@ export function Waveform({
   // Used by playSegment() to clip playback to a single segment. Cleared by
   // any manual play / seek so the main transport keeps its normal behaviour.
   const stopAtRef = useRef<number | null>(null);
+  // Regions are positioned relative to the decoded audio's duration. Adding
+  // them before wavesurfer has decoded (duration still 0) leaves them with no
+  // computable position, so they never render — which is exactly what happened
+  // when returning to a chapter whose segments load instantly from the API,
+  // before decode. We gate the region sync on this flag and re-run it once the
+  // "ready" event fires.
+  const [decoded, setDecoded] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -70,7 +77,10 @@ export function Waveform({
     });
     wsRef.current = ws;
 
-    ws.on("ready", () => onReady(Math.round(ws.getDuration() * 1000)));
+    ws.on("ready", () => {
+      onReady(Math.round(ws.getDuration() * 1000));
+      setDecoded(true);
+    });
     ws.on("timeupdate", (t) => {
       onTime(Math.round(t * 1000));
       // Segment-clipped playback: stop as soon as we cross the boundary.
@@ -115,6 +125,7 @@ export function Waveform({
     return () => {
       controlRef.current = null;
       stopAtRef.current = null;
+      setDecoded(false);
       ws.destroy();
       wsRef.current = null;
       regionsRef.current = null;
@@ -125,7 +136,10 @@ export function Waveform({
   // Sync regions with segments on every change.
   useEffect(() => {
     const regions = regionsRef.current;
-    if (!regions) return;
+    // Wait for decode: regions added before the audio's duration is known have
+    // no position and silently fail to render. Once `decoded` flips true this
+    // effect re-runs and lays them all down.
+    if (!regions || !decoded) return;
     const map = regionMapRef.current;
 
     const nextIdxs = new Set(segments.map((s) => s.idx));
@@ -156,7 +170,7 @@ export function Waveform({
         map.set(seg.idx, region);
       }
     }
-  }, [segments, onRegionUpdate]);
+  }, [segments, onRegionUpdate, decoded]);
 
   // touch-pan-y: lets the user vertically scroll the page by swiping over the
   // waveform, while horizontal touches still drag/resize regions and seek.

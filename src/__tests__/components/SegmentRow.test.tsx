@@ -20,6 +20,18 @@ describe("<SegmentRow />", () => {
     expect(screen.getByLabelText("segment-1-text")).toHaveValue("bonjour");
   });
 
+  it("shows the segment duration (end - start)", () => {
+    render(
+      <SegmentRow
+        segment={{ idx: 2, start_ms: 1000, end_ms: 3500, text: "" }}
+        onPlay={vi.fn()}
+        onTextChange={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    );
+    expect(screen.getByLabelText("segment-duration")).toHaveTextContent("2.500 s");
+  });
+
   it("fires onPlay when the time range is clicked", async () => {
     const onPlay = vi.fn();
     render(

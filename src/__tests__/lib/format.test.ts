@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  fmtDurationMs,
   fmtMs,
   parseUtcMs,
   reindex,
@@ -39,6 +40,18 @@ describe("fmtMs", () => {
   it("clamps negative and NaN", () => {
     expect(fmtMs(-1)).toBe("0:00.000");
     expect(fmtMs(NaN)).toBe("0:00.000");
+  });
+});
+
+describe("fmtDurationMs", () => {
+  it("formats a span in seconds with millisecond precision", () => {
+    expect(fmtDurationMs(3500)).toBe("3.500 s");
+    expect(fmtDurationMs(0)).toBe("0.000 s");
+    expect(fmtDurationMs(65_250)).toBe("65.250 s");
+  });
+  it("clamps negative and NaN", () => {
+    expect(fmtDurationMs(-1)).toBe("0.000 s");
+    expect(fmtDurationMs(NaN)).toBe("0.000 s");
   });
 });
 

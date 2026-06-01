@@ -1,5 +1,5 @@
 "use client";
-import { fmtMs } from "@/lib/format";
+import { fmtDurationMs, fmtMs } from "@/lib/format";
 import type { Segment } from "@/lib/types";
 
 type Props = {
@@ -20,14 +20,19 @@ export function SegmentRow({ segment, onPlay, onTextChange, onDelete }: Props) {
         #{String(segment.idx).padStart(3, "0")}
       </div>
 
-      <button
-        type="button"
-        onClick={() => onPlay(segment)}
-        className="inline-flex min-h-11 items-center font-mono text-xs text-accent hover:text-accent2 text-left"
-        title="Lire ce segment (s'arrête à la fin)"
-      >
-        {fmtMs(segment.start_ms)} → {fmtMs(segment.end_ms)}
-      </button>
+      <div className="flex flex-col">
+        <button
+          type="button"
+          onClick={() => onPlay(segment)}
+          className="inline-flex min-h-11 items-center font-mono text-xs text-accent hover:text-accent2 text-left"
+          title="Lire ce segment (s'arrête à la fin)"
+        >
+          {fmtMs(segment.start_ms)} → {fmtMs(segment.end_ms)}
+        </button>
+        <span className="font-mono text-[11px] text-muted" aria-label="segment-duration">
+          durée {fmtDurationMs(segment.end_ms - segment.start_ms)}
+        </span>
+      </div>
 
       <textarea
         aria-label={`segment-${segment.idx}-text`}
