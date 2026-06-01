@@ -131,11 +131,11 @@ describe("splitAt", () => {
   });
 });
 
-describe("splitAt with 3–15s duration limits", () => {
+describe("splitAt with 3–12s duration limits", () => {
   const make = (start_ms: number, end_ms: number, text: string) => ({
     idx: 0, start_ms, end_ms, text,
   });
-  const limits = { minMs: 3000, maxMs: 15000 };
+  const limits = { minMs: 3000, maxMs: 12000 };
 
   it("refuses an appended segment shorter than 3s (too_short)", () => {
     const initial = [make(0, 3000, "a")];
@@ -145,15 +145,15 @@ describe("splitAt with 3–15s duration limits", () => {
     expect(res.code).toBe("too_short");
   });
 
-  it("refuses an appended segment longer than 15s (too_long)", () => {
-    const res = splitAt([], 18000, 60000, make, limits); // [0,18000] = 18s
+  it("refuses an appended segment longer than 12s (too_long)", () => {
+    const res = splitAt([], 15000, 60000, make, limits); // [0,15000] = 15s
     expect(res.changed).toBe(false);
     expect(res.code).toBe("too_long");
   });
 
   it("accepts an appended segment exactly at the bounds (inclusive)", () => {
     expect(splitAt([], 3000, 60000, make, limits).changed).toBe(true);  // 3s
-    expect(splitAt([], 15000, 60000, make, limits).changed).toBe(true); // 15s
+    expect(splitAt([], 12000, 60000, make, limits).changed).toBe(true); // 12s
   });
 
   it("refuses an in-segment split when either half breaks the rule", () => {
