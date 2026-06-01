@@ -131,6 +131,66 @@ describe("splitAt", () => {
   });
 });
 
+describe("splitAt with 3–15s duration limits", () => {
+  const make = (start_ms: number, end_ms: number, text: string) => ({
+    idx: 0, start_ms, end_ms, text,
+  });
+  const limits = { minMs: 3000, maxMs: 15000 };
+
+  it("refuses an appended segment shorter than 3s (too_short)", () => {
+    const initial = [make(0, 3000, "a")];
+    initial[0].idx = 1;
+    const res = splitAt(initial, 4500, 60000, make, limits); // [3000,4500] = 1.5s
+    expect(res.changed).toBe(false);
+    expect(res.code).toBe("too_short");
+  });
+
+  it("refuses an appended segment longer than 15s (too_long)", () => {
+    const res = splitAt([], 18000, 60000, make, limits); // [0,18000] = 18s
+    expect(res.changed).toBe(false);
+    expect(res.code).toBe("too_long");
+  });
+
+  it("accepts an appended segment exactly at the bounds (inclusive)", () => {
+    expect(splitAt([], 3000, 60000, make, limits).changed).toBe(true);  // 3s
+    expect(splitAt([], 15000, 60000, make, limits).changed).toBe(true); // 15s
+  });
+
+  it("refuses an in-segment split when either half breaks the rule", () => {
+    const initial = [make(0, 10000, "hello")];
+    initial[0].idx = 1;
+    // Split at 2000 → left 2s (too short), right 8s. Refused, input untouched.
+    const res = splitAt(initial, 2000, 60000, make, limits);
+    expect(res.changed).toBe(false);
+    expect(res.code).toBe("too_short");
+    expect(initial[0].end_ms).toBe(10000); // not mutated
+  });
+
+  it("refuses an in-segment split whose right half is too long", () => {
+    const initial = [make(0, 20000, "hello")];
+    initial[0].idx = 1;
+    // Split at 4000 → left 4s ok, right 16s too long.
+    const res = splitAt(initial, 4000, 60000, make, limits);
+    expect(res.changed).toBe(false);
+    expect(res.code).toBe("too_long");
+  });
+
+  it("accepts an in-segment split when both halves are within range", () => {
+    const initial = [make(0, 10000, "hello")];
+    initial[0].idx = 1;
+    const res = splitAt(initial, 5000, 60000, make, limits); // 5s + 5s
+    expect(res.changed).toBe(true);
+    expect(res.segments).toHaveLength(2);
+  });
+
+  it("still reports out_of_range / before_last codes", () => {
+    expect(splitAt([], 0, 60000, make, limits).code).toBe("out_of_range");
+    const initial = [make(0, 5000, "a")];
+    initial[0].idx = 1;
+    expect(splitAt(initial, 5000, 60000, make, limits).code).toBe("before_last");
+  });
+});
+
 describe("parseUtcMs", () => {
   const NOON_UTC = Date.UTC(2026, 4, 11, 12, 0, 0);
 

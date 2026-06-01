@@ -69,26 +69,49 @@ export function reindex<T extends { idx: number; start_ms: number }>(segments: T
   return sorted;
 }
 
+/** Why a split was refused — lets the caller pick toast vs. popup. */
+export type SplitRefusal = "out_of_range" | "before_last" | "too_short" | "too_long";
+
+/** Optional min/max duration (ms) each resulting segment must respect. */
+export type SplitLimits = { minMs: number; maxMs: number };
+
 /**
  * Split a segment list at the given timestamp (ms). Contract:
  * - If a segment contains `t`, it is split into [start,t] and [t,end]; the
  *   original text stays on the first half, the second half starts empty.
  * - Otherwise a new segment [lastEnd, t] is appended (or [0, t] if empty).
  * - Refuses to split at t <= 0 or t >= duration, or at a boundary that would
- *   create a zero-length segment. Returns the *same* array reference on refuse.
+ *   create a zero-length segment.
+ * - When `limits` is given, refuses any split that would produce a piece
+ *   shorter than `minMs` or longer than `maxMs` (bounds inclusive). For an
+ *   in-segment split BOTH halves must fit. Validation happens before any
+ *   mutation, so a refused split leaves the input untouched.
+ * Returns the *same* array reference on refuse.
  */
 export function splitAt<T extends { idx: number; start_ms: number; end_ms: number; text: string }>(
   segments: T[],
   t_ms: number,
   duration_ms: number,
-  make: (start_ms: number, end_ms: number, text: string) => T
-): { segments: T[]; changed: boolean; reason?: string } {
+  make: (start_ms: number, end_ms: number, text: string) => T,
+  limits?: SplitLimits
+): { segments: T[]; changed: boolean; reason?: string; code?: SplitRefusal } {
   if (t_ms <= 0 || t_ms >= duration_ms) {
-    return { segments, changed: false, reason: "cursor out of range" };
+    return { segments, changed: false, reason: "cursor out of range", code: "out_of_range" };
   }
+
+  // Returns a refusal code if `durMs` breaks the configured limits, else null.
+  const offLimits = (durMs: number): SplitRefusal | null => {
+    if (!limits) return null;
+    if (durMs < limits.minMs) return "too_short";
+    if (durMs > limits.maxMs) return "too_long";
+    return null;
+  };
 
   const inside = segments.find((s) => s.start_ms < t_ms && t_ms < s.end_ms);
   if (inside) {
+    const bad = offLimits(t_ms - inside.start_ms) ?? offLimits(inside.end_ms - t_ms);
+    if (bad) return { segments, changed: false, reason: bad, code: bad };
+
     const originalEnd = inside.end_ms;
     inside.end_ms = t_ms;
     const tail = make(t_ms, originalEnd, "");
@@ -98,8 +121,11 @@ export function splitAt<T extends { idx: number; start_ms: number; end_ms: numbe
 
   const lastEnd = segments.reduce((m, s) => Math.max(m, s.end_ms), 0);
   if (t_ms <= lastEnd) {
-    return { segments, changed: false, reason: "cursor must be after the last segment" };
+    return { segments, changed: false, reason: "cursor must be after the last segment", code: "before_last" };
   }
+  const bad = offLimits(t_ms - lastEnd);
+  if (bad) return { segments, changed: false, reason: bad, code: bad };
+
   const tail = make(lastEnd, t_ms, "");
   const next = reindex([...segments, tail]);
   return { segments: next, changed: true };

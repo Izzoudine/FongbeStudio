@@ -12,6 +12,12 @@ import { UserMenu } from "@/components/UserMenu";
 
 type Params = Promise<{ sessionId: string }>;
 
+// A segment must last between 3 and 15 seconds (inclusive). Enforced at
+// creation time — a split that would produce a piece outside this range is
+// refused and the user is told why via a popup.
+const SEG_MIN_MS = 3000;
+const SEG_MAX_MS = 15000;
+
 function LoadingStep({ label, state }: { label: string; state: "pending" | "active" | "done" }) {
   return (
     <li className="flex items-center gap-3 text-sm">
@@ -59,6 +65,9 @@ export default function EditorPage({ params }: { params: Params }) {
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [exporting, setExporting] = useState(false);
+  // Non-null when a split was refused for breaking the 3–15s rule; drives the
+  // blocking popup. The value is which bound was violated.
+  const [sizeError, setSizeError] = useState<"too_short" | "too_long" | null>(null);
 
   const wsControl = useRef<WaveformControl | null>(null);
 
@@ -98,10 +107,17 @@ export default function EditorPage({ params }: { params: Params }) {
       segments,
       t_ms,
       duration,
-      (start_ms, end_ms, text) => ({ idx: 0, start_ms, end_ms, text })
+      (start_ms, end_ms, text) => ({ idx: 0, start_ms, end_ms, text }),
+      { minMs: SEG_MIN_MS, maxMs: SEG_MAX_MS }
     );
     if (!res.changed) {
-      push(res.reason ?? "split refusé", "err");
+      // Duration-rule violations get the blocking popup; other refusals
+      // (cursor placement) stay as a lightweight toast.
+      if (res.code === "too_short" || res.code === "too_long") {
+        setSizeError(res.code);
+      } else {
+        push(res.reason ?? "split refusé", "err");
+      }
       return;
     }
     setSegments(res.segments);
@@ -150,6 +166,15 @@ export default function EditorPage({ params }: { params: Params }) {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "TEXTAREA" || tag === "INPUT") return;
+      // While the size popup is up, swallow the transport shortcuts; any of
+      // Escape / Enter / Space just dismisses it.
+      if (sizeError) {
+        if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setSizeError(null);
+        }
+        return;
+      }
       if (e.key === " ") { e.preventDefault(); wsControl.current?.playPause(); }
       else if (e.key === "s" || e.key === "S") { handleSplit(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); skipBy(e.shiftKey ? -1 : -5); }
@@ -157,7 +182,7 @@ export default function EditorPage({ params }: { params: Params }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [handleSplit, skipBy]);
+  }, [handleSplit, skipBy, sizeError]);
 
   // Beforeunload warning — we can't sendBeacon because the Authorization
   // header isn't supported on beacons. Best effort: warn the user.
@@ -219,6 +244,43 @@ export default function EditorPage({ params }: { params: Params }) {
 
   return (
     <main className="h-[100dvh] flex flex-col relative overflow-x-hidden">
+      {sizeError && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="size-error-title"
+          aria-describedby="size-error-desc"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-bg/80 backdrop-blur-md p-4"
+          onClick={() => setSizeError(null)}
+        >
+          <div
+            className="w-[min(380px,90vw)] rounded-2xl border border-border bg-panel p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center gap-3">
+              <span className="text-2xl" aria-hidden>⏱️</span>
+              <h2 id="size-error-title" className="m-0 text-base font-semibold">
+                Durée de segment invalide
+              </h2>
+            </div>
+            <p id="size-error-desc" className="mb-5 text-sm text-muted">
+              {sizeError === "too_short"
+                ? "Ce découpage créerait un segment trop court."
+                : "Ce découpage créerait un segment trop long."}{" "}
+              Un segment doit durer <strong className="text-white">entre 3 et 15 secondes</strong>.
+              Déplace le curseur et réessaie.
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setSizeError(null)}
+              className="inline-flex min-h-11 w-full items-center justify-center rounded bg-accent px-4 py-2.5 font-semibold text-black hover:bg-accent2 hover:text-white"
+            >
+              Compris
+            </button>
+          </div>
+        </div>
+      )}
       {!isReady && (
         <div
           role="status"
