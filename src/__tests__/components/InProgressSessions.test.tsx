@@ -92,6 +92,25 @@ describe("<InProgressSessions />", () => {
     expect(section).toHaveTextContent("(3)");
   });
 
+  it("groups exported chapters separately and badges them, but still links to the editor", async () => {
+    vi.spyOn(api, "listSessions").mockResolvedValue([
+      _row({ id: "wip", book: "GEN", chapter: 1, status: "active" }),
+      _row({ id: "done", book: "MAT", chapter: 5, status: "exported" }),
+    ]);
+    render(<InProgressSessions />);
+
+    const items = await screen.findAllByTestId("resume-session");
+    expect(items).toHaveLength(2);
+
+    const section = screen.getByTestId("in-progress-sessions");
+    expect(section).toHaveTextContent("En cours (1)");
+    expect(section).toHaveTextContent("Exportés (1)");
+    // The exported chapter is still re-openable from history.
+    expect(screen.getByText("exporté")).toBeInTheDocument();
+    const doneLink = items.find((i) => i.getAttribute("href") === "/editor/done");
+    expect(doneLink).toBeDefined();
+  });
+
   it("surfaces an error message when the list cannot be fetched", async () => {
     vi.spyOn(api, "listSessions").mockRejectedValue(new Error("boom"));
     render(<InProgressSessions />);
