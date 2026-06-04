@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { fmtMs, reindex, splitAt, stripVerseNumbers } from "@/lib/format";
+import { readDraft, writeDraft, clearDraft, sameSegments } from "@/lib/draft";
 import type { ChapterReady, Segment } from "@/lib/types";
 import { Waveform, type WaveformControl } from "@/components/Waveform";
 import { SegmentRow } from "@/components/SegmentRow";
@@ -72,6 +73,11 @@ export default function EditorPage({ params }: { params: Params }) {
   const [sizeError, setSizeError] = useState<"too_short" | "too_long" | null>(null);
 
   const wsControl = useRef<WaveformControl | null>(null);
+  // Becomes true once the initial server load has settled — gates the
+  // localStorage mirror so we never persist before we've hydrated.
+  const [hydrated, setHydrated] = useState(false);
+  // Set when we restored an offline draft, so we push it to the server once.
+  const restoredRef = useRef(false);
 
   // Hydrate session + chapter on mount
   useEffect(() => {
@@ -83,7 +89,20 @@ export default function EditorPage({ params }: { params: Params }) {
         return;
       }
       setChapter(chap);
-      setSegments(detail.segments.map((s) => ({ ...s })));
+
+      // Recover offline work: if a local draft survived a reload and the
+      // server is behind it (the autosave never reached the server), restore
+      // the draft instead of the stale server copy — and re-push it.
+      const serverSegs = detail.segments.map((s) => ({ ...s }));
+      const draft = readDraft(sessionId);
+      if (draft && draft.length > 0 && !sameSegments(draft, serverSegs)) {
+        setSegments(draft);
+        restoredRef.current = true;
+        push("Travail hors-ligne récupéré", "ok");
+      } else {
+        setSegments(serverSegs);
+      }
+      setHydrated(true);
     })().catch((e) => push(e.message, "err"));
   }, [sessionId, push]);
 
@@ -105,6 +124,42 @@ export default function EditorPage({ params }: { params: Params }) {
   const autosave = useAutosave(segments, save, 3000);
 
   const markDirty = useCallback(() => autosave.markDirty(), [autosave]);
+
+  // Mirror segments to localStorage while there are UNSAVED changes (instant,
+  // no network) so a reload after a connection drop never loses work. We only
+  // write when dirty/saving/error — never for a clean, server-synced state — so
+  // the mere existence of a draft means "unsaved work", which keeps a stale
+  // local copy from ever clobbering newer server data on the next load.
+  useEffect(() => {
+    if (!hydrated) return;
+    const s = autosave.state;
+    if (s === "dirty" || s === "saving" || s === "error") {
+      writeDraft(sessionId, segments);
+    }
+  }, [segments, hydrated, sessionId, autosave.state]);
+
+  // Once a save is confirmed, the server is authoritative — drop the draft.
+  useEffect(() => {
+    if (autosave.state === "saved") clearDraft(sessionId);
+  }, [autosave.state, sessionId]);
+
+  // A restored offline draft must be pushed up; mark dirty once after hydration.
+  useEffect(() => {
+    if (hydrated && restoredRef.current) {
+      restoredRef.current = false;
+      autosave.markDirty();
+    }
+  }, [hydrated, autosave]);
+
+  // When the connection comes back, flush any pending changes immediately —
+  // the user shouldn't have to make another edit to trigger a retry.
+  const flushRef = useRef(autosave.flush);
+  flushRef.current = autosave.flush;
+  useEffect(() => {
+    const onOnline = () => { flushRef.current(); };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, []);
 
   // Split at current cursor.
   //
