@@ -1,5 +1,5 @@
 "use client";
-import { use, useCallback, useEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
@@ -8,6 +8,7 @@ import { readDraft, writeDraft, clearDraft, sameSegments } from "@/lib/draft";
 import type { ChapterReady, Segment } from "@/lib/types";
 import { Waveform, type WaveformControl } from "@/components/Waveform";
 import { SegmentRow } from "@/components/SegmentRow";
+import { ChapterText } from "@/components/ChapterText";
 import { useAutosave } from "@/hooks/useAutosave";
 import { useToast } from "@/components/Toast";
 import { UserMenu } from "@/components/UserMenu";
@@ -160,6 +161,28 @@ export default function EditorPage({ params }: { params: Params }) {
     window.addEventListener("online", onOnline);
     return () => window.removeEventListener("online", onOnline);
   }, []);
+
+  // Resume aid: the last segment that has text — highlighted in the chapter
+  // text so a returning transcriber sees where they left off.
+  const resumeText = useMemo(() => {
+    for (let i = segments.length - 1; i >= 0; i--) {
+      if (segments[i].text.trim()) return segments[i].text;
+    }
+    return null;
+  }, [segments]);
+
+  // On (re)open, park the audio playhead at the end of the last segment — the
+  // frontier of their work — so pressing play continues from there. Once only.
+  const resumedRef = useRef(false);
+  useEffect(() => {
+    if (resumedRef.current) return;
+    if (chapter === null || duration <= 0 || segments.length === 0) return;
+    const last = segments[segments.length - 1];
+    if (last) {
+      wsControl.current?.setTime(last.end_ms / 1000);
+      resumedRef.current = true;
+    }
+  }, [chapter, duration, segments]);
 
   // Split at current cursor.
   //
@@ -518,7 +541,11 @@ export default function EditorPage({ params }: { params: Params }) {
               <span className="lg:hidden">▸ </span>Texte complet
             </summary>
             <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[55vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
-              {chapter ? stripVerseNumbers(chapter.text) : "…"}
+              {chapter ? (
+                <ChapterText text={stripVerseNumbers(chapter.text)} resume={resumeText} />
+              ) : (
+                "…"
+              )}
             </pre>
           </details>
         </aside>

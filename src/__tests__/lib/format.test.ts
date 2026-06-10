@@ -3,6 +3,7 @@ import {
   fmtDurationMs,
   fmtMs,
   parseUtcMs,
+  splitForHighlight,
   reindex,
   relativeTimeFrom,
   splitAt,
@@ -40,6 +41,23 @@ describe("fmtMs", () => {
   it("clamps negative and NaN", () => {
     expect(fmtMs(-1)).toBe("0:00.000");
     expect(fmtMs(NaN)).toBe("0:00.000");
+  });
+});
+
+describe("splitForHighlight", () => {
+  it("splits around the needle", () => {
+    expect(splitForHighlight("abc DEF ghi", "DEF")).toEqual({
+      before: "abc ", match: "DEF", after: " ghi",
+    });
+  });
+  it("returns null for a blank or missing needle", () => {
+    expect(splitForHighlight("abc", "   ")).toBeNull();
+    expect(splitForHighlight("abc", "xyz")).toBeNull();
+  });
+  it("matches the LAST occurrence (closest to where they stopped)", () => {
+    const r = splitForHighlight("Mawu ... Mawu ... Mawu", "Mawu");
+    expect(r?.before).toBe("Mawu ... Mawu ... ");
+    expect(r?.after).toBe("");
   });
 });
 

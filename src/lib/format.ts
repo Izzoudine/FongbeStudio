@@ -12,6 +12,23 @@ export function stripVerseNumbers(text: string): string {
 }
 
 /**
+ * Split `text` around the LAST occurrence of `needle` so a caller can render
+ * the match highlighted. Used to show a returning transcriber where they left
+ * off in the chapter text. Returns null if `needle` is blank or not found
+ * (e.g. the segment text was edited and no longer matches verbatim).
+ */
+export function splitForHighlight(
+  text: string,
+  needle: string
+): { before: string; match: string; after: string } | null {
+  const n = needle.trim();
+  if (!n) return null;
+  const idx = text.lastIndexOf(n);
+  if (idx < 0) return null;
+  return { before: text.slice(0, idx), match: text.slice(idx, idx + n.length), after: text.slice(idx + n.length) };
+}
+
+/**
  * Convert milliseconds to "M:SS.mmm" (minute + zero-padded seconds + milliseconds).
  */
 export function fmtMs(ms: number): string {
