@@ -204,8 +204,59 @@ export default function DownloadPage() {
                   }}
                 />
               </div>
+
+              {/* Per-chapter grid: which chapters are done vs missing. */}
+              <div className="mt-3">
+                <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
+                  <span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-ok" /> complet</span>
+                  <span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-warn" /> incomplet</span>
+                  <span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm border border-border bg-panel" /> non segmenté</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5" data-testid="chapter-grid">
+                  {status.chapters.map((c) => {
+                    const cls = c.complete
+                      ? "border-ok/40 bg-ok/10 text-ok"
+                      : c.segment_count > 0
+                      ? "border-warn/40 bg-warn/10 text-warn"
+                      : "border-border bg-panel text-muted";
+                    const state = c.complete
+                      ? "complet"
+                      : c.segment_count > 0
+                      ? `${c.segment_count} segment(s), incomplet`
+                      : "non segmenté";
+                    return (
+                      <span
+                        key={c.chapter}
+                        title={`Chapitre ${c.chapter} — ${state}`}
+                        className={`inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded border px-1.5 font-mono text-xs ${cls}`}
+                      >
+                        {c.chapter}
+                      </span>
+                    );
+                  })}
+                </div>
+                {(() => {
+                  const missing = status.chapters.filter((c) => c.segment_count === 0).map((c) => c.chapter);
+                  const partial = status.chapters.filter((c) => c.segment_count > 0 && !c.complete).map((c) => c.chapter);
+                  return (
+                    <>
+                      {missing.length > 0 && (
+                        <p className="mt-2 text-xs text-muted" data-testid="missing-chapters">
+                          <span className="text-warn">Non segmentés ({missing.length})</span> : {missing.join(", ")}
+                        </p>
+                      )}
+                      {partial.length > 0 && (
+                        <p className="mt-1 text-xs text-muted">
+                          <span className="text-warn">Incomplets — textes vides ({partial.length})</span> : {partial.join(", ")}
+                        </p>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+
               {!status.downloadable && (
-                <p className="mt-2 text-xs text-warn">
+                <p className="mt-3 text-xs text-warn">
                   Livre incomplet — tous les chapitres doivent être segmentés pour télécharger.
                 </p>
               )}
