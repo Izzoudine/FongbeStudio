@@ -2,7 +2,7 @@ import Link from "next/link";
 import { InProgressSessions } from "@/components/InProgressSessions";
 import { Picker } from "@/components/Picker";
 import { UserMenu } from "@/components/UserMenu";
-import { DownloadLink } from "@/components/DownloadLink";
+import { AdminLink } from "@/components/AdminLink";
 
 export default function HomePage() {
   return (
@@ -17,7 +17,7 @@ export default function HomePage() {
             📊 <span className="hidden sm:inline">&nbsp;Analyse du corpus</span>
             <span className="sm:hidden">&nbsp;Analyse</span>
           </Link>
-          <DownloadLink />
+          <AdminLink />
           <span className="hidden md:inline text-muted text-sm">FON13 · bible.com</span>
           <UserMenu />
         </div>

@@ -1,5 +1,6 @@
 import { createClient } from "./supabase/client";
 import type {
+  AdminActivity,
   AnalysisResponse,
   BookExportStatus,
   BookStatus,
@@ -185,6 +186,11 @@ export const api = {
       text: `/api/session/${id}/export/text.zip`,
       manifest: `/api/session/${id}/export/manifest.json`,
     };
+  },
+
+  // ── Admin ─────────────────────────────────────────────────────────────────
+  async getAdminActivity(): Promise<AdminActivity> {
+    return handle(await authedFetch("/api/admin/activity"));
   },
 
   // ── Whole-book export (admin) ─────────────────────────────────────────────

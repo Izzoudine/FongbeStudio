@@ -140,6 +140,13 @@ describe("api client", () => {
     expect(out[0].segment_count).toBe(5);
   });
 
+  it("getAdminActivity GETs /api/admin/activity", async () => {
+    fetchMock.mockReturnValue(ok({ transcribers: [], days: [] }));
+    const out = await api.getAdminActivity();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/admin/activity");
+    expect(out.days).toEqual([]);
+  });
+
   it("getBookStatus GETs /api/book/{book}/status", async () => {
     fetchMock.mockReturnValue(ok({
       book: "GEN", total_chapters: 50, complete_chapters: 50,

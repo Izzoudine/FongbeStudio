@@ -114,6 +114,32 @@ export type BookExportStatus = {
   updated_at: string | null;
 };
 
+// ── Admin productivity dashboard ────────────────────────────────────────────
+export type TranscriberTotal = {
+  user_email: string;
+  total_segments: number;
+  chapters: number;
+  books: number;
+  last_active: string | null;
+};
+
+export type DailyTranscriber = {
+  user_email: string;
+  segments: number;
+  chapters: number;
+  books: number;
+};
+
+export type ActivityDay = {
+  day: string;
+  transcribers: DailyTranscriber[];
+};
+
+export type AdminActivity = {
+  transcribers: TranscriberTotal[];
+  days: ActivityDay[];
+};
+
 export type NormalizationReport = {
   already_nfc: boolean;
   has_tonal_marks: boolean;
