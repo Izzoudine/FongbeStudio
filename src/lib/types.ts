@@ -84,6 +84,36 @@ export type BookAnalysis = {
   text_chars: number;
 };
 
+// ── Whole-book export (admin) ───────────────────────────────────────────────
+export type BookChapterState = {
+  chapter: number;
+  segment_count: number;
+  complete: boolean;
+};
+
+export type BookLastExport = {
+  status: string;
+  chapters: number;
+  updated_at: string | null;
+};
+
+export type BookStatus = {
+  book: string;
+  total_chapters: number;
+  complete_chapters: number;
+  downloadable: boolean;
+  chapters: BookChapterState[];
+  last_export: BookLastExport | null;
+};
+
+export type BookExportStatus = {
+  id: number;
+  status: "pending" | "running" | "ready" | "failed";
+  chapters: number;
+  error: string | null;
+  updated_at: string | null;
+};
+
 export type NormalizationReport = {
   already_nfc: boolean;
   has_tonal_marks: boolean;

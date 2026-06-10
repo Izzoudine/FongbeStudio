@@ -140,6 +140,31 @@ describe("api client", () => {
     expect(out[0].segment_count).toBe(5);
   });
 
+  it("getBookStatus GETs /api/book/{book}/status", async () => {
+    fetchMock.mockReturnValue(ok({
+      book: "GEN", total_chapters: 50, complete_chapters: 50,
+      downloadable: true, chapters: [], last_export: null,
+    }));
+    const out = await api.getBookStatus("GEN");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/book/GEN/status");
+    expect(out.downloadable).toBe(true);
+  });
+
+  it("triggerBookExport POSTs /api/book/{book}/export", async () => {
+    fetchMock.mockReturnValue(ok({ id: 7, status: "pending" }));
+    await api.triggerBookExport("GEN");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/book/GEN/export");
+    expect(init.method).toBe("POST");
+  });
+
+  it("bookExportStatus GETs the book export status endpoint", async () => {
+    fetchMock.mockReturnValue(ok({ id: 7, status: "ready", chapters: 50, error: null, updated_at: "x" }));
+    const out = await api.bookExportStatus("GEN");
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/book/GEN/export/status");
+    expect(out.chapters).toBe(50);
+  });
+
   it("forwards the Supabase access token as a Bearer header", async () => {
     fetchMock.mockReturnValue(ok({ ok: true, count: 0, updated_at: "x" }));
     await api.saveSegments("s", []);

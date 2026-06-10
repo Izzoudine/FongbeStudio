@@ -1,6 +1,8 @@
 import { createClient } from "./supabase/client";
 import type {
   AnalysisResponse,
+  BookExportStatus,
+  BookStatus,
   CatalogEntry,
   ChapterResponse,
   ChapterStatusResponse,
@@ -183,5 +185,26 @@ export const api = {
       text: `/api/session/${id}/export/text.zip`,
       manifest: `/api/session/${id}/export/manifest.json`,
     };
+  },
+
+  // ── Whole-book export (admin) ─────────────────────────────────────────────
+  async getBookStatus(book: string): Promise<BookStatus> {
+    return handle(await authedFetch(`/api/book/${book}/status`));
+  },
+
+  async triggerBookExport(book: string): Promise<{ id: number; status: string }> {
+    return handle(await authedFetch(`/api/book/${book}/export`, { method: "POST" }));
+  },
+
+  async bookExportStatus(book: string): Promise<BookExportStatus> {
+    return handle(await authedFetch(`/api/book/${book}/export/status`));
+  },
+
+  /** Fetch the book bundle as a blob URL (auth header attached). Revoke after use. */
+  async downloadBookBundle(book: string): Promise<{ url: string; filename: string }> {
+    const r = await authedFetch(`/api/book/${book}/export/bundle.zip`);
+    if (!r.ok) throw new ApiError(r.status, `${r.status} ${r.statusText}`);
+    const blob = await r.blob();
+    return { url: URL.createObjectURL(blob), filename: `${book}_dataset.zip` };
   },
 };
