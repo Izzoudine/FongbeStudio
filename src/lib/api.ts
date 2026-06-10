@@ -2,6 +2,7 @@ import { createClient } from "./supabase/client";
 import type {
   AdminActivity,
   AnalysisResponse,
+  ChapterVersions,
   BookExportStatus,
   BookStatus,
   CatalogEntry,
@@ -191,6 +192,14 @@ export const api = {
   // ── Admin ─────────────────────────────────────────────────────────────────
   async getAdminActivity(): Promise<AdminActivity> {
     return handle(await authedFetch("/api/admin/activity"));
+  },
+
+  async getVersions(): Promise<ChapterVersions[]> {
+    return handle(await authedFetch("/api/admin/versions"));
+  },
+
+  async deleteSession(id: string): Promise<{ ok: true; deleted: string }> {
+    return handle(await authedFetch(`/api/admin/session/${id}`, { method: "DELETE" }));
   },
 
   // ── Whole-book export (admin) ─────────────────────────────────────────────

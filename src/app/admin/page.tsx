@@ -73,6 +73,20 @@ export default function AdminPage() {
           </Link>
         </section>
 
+        {/* Versions management shortcut */}
+        <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="m-0 text-base font-semibold">🗂️ Versions de chapitres</h2>
+            <p className="mt-1 text-sm text-muted">Voir et supprimer les chapitres ayant plusieurs versions.</p>
+          </div>
+          <Link
+            href="/admin/versions"
+            className="inline-flex min-h-11 items-center rounded border border-border px-4 py-2.5 text-sm font-semibold hover:bg-panel2"
+          >
+            Ouvrir →
+          </Link>
+        </section>
+
         {error && <p className="text-sm text-err">{error}</p>}
         {!data && !error && <p className="text-sm text-muted">Chargement de l&apos;activité…</p>}
 

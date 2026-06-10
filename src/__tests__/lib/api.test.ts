@@ -147,6 +147,20 @@ describe("api client", () => {
     expect(out.days).toEqual([]);
   });
 
+  it("getVersions GETs /api/admin/versions", async () => {
+    fetchMock.mockReturnValue(ok([]));
+    await api.getVersions();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/admin/versions");
+  });
+
+  it("deleteSession DELETEs /api/admin/session/{id}", async () => {
+    fetchMock.mockReturnValue(ok({ ok: true, deleted: "s1" }));
+    await api.deleteSession("s1");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/admin/session/s1");
+    expect(init.method).toBe("DELETE");
+  });
+
   it("getBookStatus GETs /api/book/{book}/status", async () => {
     fetchMock.mockReturnValue(ok({
       book: "GEN", total_chapters: 50, complete_chapters: 50,

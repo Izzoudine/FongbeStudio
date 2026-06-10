@@ -140,6 +140,20 @@ export type AdminActivity = {
   days: ActivityDay[];
 };
 
+export type SessionVersion = {
+  id: string;
+  user_email: string | null;
+  status: string;
+  segment_count: number;
+  updated_at: string | null;
+};
+
+export type ChapterVersions = {
+  book: string;
+  chapter: number;
+  versions: SessionVersion[];
+};
+
 export type NormalizationReport = {
   already_nfc: boolean;
   has_tonal_marks: boolean;
