@@ -207,8 +207,11 @@ export const api = {
     return handle(await authedFetch(`/api/book/${book}/status`));
   },
 
-  async triggerBookExport(book: string): Promise<{ id: number; status: string }> {
-    return handle(await authedFetch(`/api/book/${book}/export`, { method: "POST" }));
+  async triggerBookExport(book: string, clean = true): Promise<{ id: number; status: string }> {
+    return handle(await authedFetch(
+      `/api/book/${book}/export?clean=${clean ? "true" : "false"}`,
+      { method: "POST" }
+    ));
   },
 
   async bookExportStatus(book: string): Promise<BookExportStatus> {

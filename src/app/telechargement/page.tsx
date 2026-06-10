@@ -16,6 +16,7 @@ export default function DownloadPage() {
   const [status, setStatus] = useState<BookStatus | null>(null);
   const [loadingStatus, setLoadingStatus] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [clean, setClean] = useState(true);
   const [msg, setMsg] = useState<{ text: string; level: "info" | "ok" | "err" } | null>(null);
 
   useEffect(() => {
@@ -55,7 +56,7 @@ export default function DownloadPage() {
     setDownloading(true);
     setMsg({ text: "Préparation de l'export du livre…", level: "info" });
     try {
-      await api.triggerBookExport(book);
+      await api.triggerBookExport(book, clean);
       for (let i = 0; i < 600; i++) {
         const s = await api.bookExportStatus(book);
         if (s.status === "ready") {
@@ -270,7 +271,24 @@ export default function DownloadPage() {
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <label className="mt-4 flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={clean}
+            onChange={(e) => setClean(e.target.checked)}
+            className="mt-1"
+            data-testid="clean-toggle"
+          />
+          <span>
+            Nettoyer le texte
+            <span className="block text-xs text-muted">
+              Enlève les numéros de versets collés et les guillemets « “ ” » (l&apos;apostrophe
+              fongbe est conservée). N&apos;altère pas les segments — seulement le fichier exporté.
+            </span>
+          </span>
+        </label>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             type="button"
             disabled={!status?.downloadable || downloading}

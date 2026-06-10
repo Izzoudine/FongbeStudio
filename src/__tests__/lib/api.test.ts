@@ -171,12 +171,18 @@ describe("api client", () => {
     expect(out.downloadable).toBe(true);
   });
 
-  it("triggerBookExport POSTs /api/book/{book}/export", async () => {
+  it("triggerBookExport POSTs with the clean flag (default true)", async () => {
     fetchMock.mockReturnValue(ok({ id: 7, status: "pending" }));
     await api.triggerBookExport("GEN");
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/book/GEN/export");
+    expect(url).toBe("/api/book/GEN/export?clean=true");
     expect(init.method).toBe("POST");
+  });
+
+  it("triggerBookExport passes clean=false when asked", async () => {
+    fetchMock.mockReturnValue(ok({ id: 7, status: "pending" }));
+    await api.triggerBookExport("GEN", false);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/book/GEN/export?clean=false");
   });
 
   it("bookExportStatus GETs the book export status endpoint", async () => {
