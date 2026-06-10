@@ -282,8 +282,9 @@ export default function DownloadPage() {
           <span>
             Nettoyer le texte
             <span className="block text-xs text-muted">
-              Enlève les numéros de versets collés et les guillemets « “ ” » (l&apos;apostrophe
-              fongbe est conservée). N&apos;altère pas les segments — seulement le fichier exporté.
+              Enlève les numéros de versets collés, les nombres entre parenthèses (gloses non
+              lues, ex. « (70) ») et les guillemets « “ ” ». L&apos;apostrophe fongbe et les
+              numéros de titres sont conservés. N&apos;altère pas les segments — seulement le ZIP.
             </span>
           </span>
         </label>
