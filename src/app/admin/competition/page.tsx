@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { fmtDateTimeWAT, fmtDayLabel } from "@/lib/format";
 import type { Competition } from "@/lib/types";
 import { UserMenu } from "@/components/UserMenu";
+import { CompetitionChart, type ChartPlayer } from "@/components/CompetitionChart";
 import { useIsAdmin } from "@/hooks/useRole";
 
 function shortEmail(e: string): string {
@@ -12,6 +13,9 @@ function shortEmail(e: string): string {
 }
 
 const MEDALS = ["🥇", "🥈", "🥉"];
+// Stable colour per competitor (assigned by sorted email, not by rank, so a
+// player keeps the same colour even after overtaking the other).
+const PLAYER_COLORS = ["#f59e0b", "#3b82f6", "#10b981", "#ef4444"];
 
 export default function CompetitionPage() {
   const isAdmin = useIsAdmin();
@@ -37,6 +41,33 @@ export default function CompetitionPage() {
       })
       .sort((a, b) => b.progress - a.progress || b.now - a.now);
   }, [data]);
+
+  // Competitors with a stable colour, for the chart legend + bars.
+  const players = useMemo<ChartPlayer[]>(() => {
+    if (!data) return [];
+    const emails = [
+      ...new Set([
+        ...data.baseline.map((b) => b.user_email),
+        ...data.current.map((c) => c.user_email),
+      ]),
+    ].sort();
+    return emails.map((email, i) => ({
+      email,
+      label: shortEmail(email),
+      color: PLAYER_COLORS[i % PLAYER_COLORS.length],
+    }));
+  }, [data]);
+
+  // Backend sends days newest-first; the chart reads left→right chronological.
+  const chartDays = useMemo(() => (data ? [...data.days].reverse() : []), [data]);
+
+  // Overall leader by current total (who's "on top" right now) + the gap.
+  const leader = useMemo(() => {
+    if (ranking.length === 0) return null;
+    const byTotal = [...ranking].sort((a, b) => b.now - a.now);
+    const gap = byTotal.length > 1 ? byTotal[0].now - byTotal[1].now : byTotal[0].now;
+    return { ...byTotal[0], gap };
+  }, [ranking]);
 
   if (isAdmin === null) {
     return (
@@ -81,6 +112,35 @@ export default function CompetitionPage() {
 
         {data && (
           <>
+            {/* Who's on top — headline banner */}
+            {leader && (
+              <section
+                className="rounded-xl border border-accent/40 bg-accent/10 p-4"
+                data-testid="leader-banner"
+              >
+                <p className="m-0 text-sm">
+                  <span className="text-lg" aria-hidden>🥇</span>{" "}
+                  <strong className="font-mono">{shortEmail(leader.email)}</strong> est en tête avec{" "}
+                  <strong className="tabular-nums">{leader.now}</strong> segments
+                  {leader.progress > 0 && (
+                    <> <span className="text-ok">(+{leader.progress} depuis le départ)</span></>
+                  )}
+                  {leader.gap > 0 && (
+                    <span className="text-muted"> · {leader.gap} segment{leader.gap > 1 ? "s" : ""} d&apos;avance</span>
+                  )}
+                  .
+                </p>
+              </section>
+            )}
+
+            {/* Comparison chart: segments per day, side by side */}
+            <section className="rounded-xl border border-border bg-panel p-4" data-testid="chart-section">
+              <h2 className="mb-3 text-xs uppercase tracking-wider text-muted">
+                Segments par jour (WAT)
+              </h2>
+              <CompetitionChart days={chartDays} players={players} />
+            </section>
+
             {/* Live scoreboard: progress since kickoff */}
             <section className="rounded-xl border border-border bg-panel p-4" data-testid="scoreboard">
               <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
