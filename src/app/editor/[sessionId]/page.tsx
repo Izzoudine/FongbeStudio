@@ -15,11 +15,11 @@ import { UserMenu } from "@/components/UserMenu";
 
 type Params = Promise<{ sessionId: string }>;
 
-// A segment must last between 3 and 12 seconds (inclusive). Enforced at
+// A segment must last between 5 and 15 seconds (inclusive). Enforced at
 // creation time — a split that would produce a piece outside this range is
 // refused and the user is told why via a popup.
-const SEG_MIN_MS = 3000;
-const SEG_MAX_MS = 12000;
+const SEG_MIN_MS = 5000;
+const SEG_MAX_MS = 15000;
 
 function LoadingStep({ label, state }: { label: string; state: "pending" | "active" | "done" }) {
   return (
@@ -358,7 +358,7 @@ export default function EditorPage({ params }: { params: Params }) {
               {sizeError === "too_short"
                 ? "Ce découpage créerait un segment trop court."
                 : "Ce découpage créerait un segment trop long."}{" "}
-              Un segment doit durer <strong className="text-white">entre 3 et 12 secondes</strong>.
+              Un segment doit durer <strong className="text-white">entre 5 et 15 secondes</strong>.
               Déplace le curseur et réessaie.
             </p>
             <button

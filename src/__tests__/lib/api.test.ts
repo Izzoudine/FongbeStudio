@@ -147,6 +147,13 @@ describe("api client", () => {
     expect(out.days).toEqual([]);
   });
 
+  it("getCompetition GETs /api/admin/competition", async () => {
+    fetchMock.mockReturnValue(ok({ kickoff: null, baseline: [], current: [], days: [] }));
+    const out = await api.getCompetition();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/admin/competition");
+    expect(out.baseline).toEqual([]);
+  });
+
   it("getVersions GETs /api/admin/versions", async () => {
     fetchMock.mockReturnValue(ok([]));
     await api.getVersions();

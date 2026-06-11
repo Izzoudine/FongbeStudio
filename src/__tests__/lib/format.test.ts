@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  fmtDateTimeWAT,
+  fmtDayLabel,
   fmtDurationMs,
   fmtMs,
   parseUtcMs,
@@ -263,5 +265,35 @@ describe("relativeTimeFrom", () => {
 
   it("returns '' for an unparseable timestamp", () => {
     expect(relativeTimeFrom("not-a-date", now)).toBe("");
+  });
+});
+
+describe("fmtDateTimeWAT", () => {
+  it("renders a UTC timestamp in WAT (UTC+1) as JJ/MM/AAAA HH:MM", () => {
+    // 17:00 UTC = 18:00 WAT
+    expect(fmtDateTimeWAT("2026-06-11T17:00:00Z")).toBe("11/06/2026 18:00");
+  });
+
+  it("rolls the date forward when WAT crosses midnight", () => {
+    // 23:30 UTC on 11 June = 00:30 WAT on 12 June
+    expect(fmtDateTimeWAT("2026-06-11T23:30:00Z")).toBe("12/06/2026 00:30");
+  });
+
+  it("treats a no-offset timestamp as UTC", () => {
+    expect(fmtDateTimeWAT("2026-06-11T17:00:00")).toBe("11/06/2026 18:00");
+  });
+
+  it("returns '' for an unparseable timestamp", () => {
+    expect(fmtDateTimeWAT("nope")).toBe("");
+  });
+});
+
+describe("fmtDayLabel", () => {
+  it("formats a YYYY-MM-DD day with a French weekday", () => {
+    expect(fmtDayLabel("2026-06-11")).toBe("jeu. 11/06/2026"); // 11 June 2026 is a Thursday
+  });
+
+  it("returns the input unchanged when it isn't a date", () => {
+    expect(fmtDayLabel("whatever")).toBe("whatever");
   });
 });

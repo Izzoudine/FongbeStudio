@@ -140,6 +140,21 @@ export type AdminActivity = {
   days: ActivityDay[];
 };
 
+// ── Competition scoreboard ──────────────────────────────────────────────────
+export type CompetitionBaseline = {
+  user_email: string;
+  segments: number;
+  chapters: number;
+  books: number;
+};
+
+export type Competition = {
+  kickoff: string | null;            // ISO timestamp the baseline was frozen
+  baseline: CompetitionBaseline[];   // starting standings (frozen)
+  current: TranscriberTotal[];       // live standings
+  days: ActivityDay[];               // per WAT-day breakdown
+};
+
 export type SessionVersion = {
   id: string;
   user_email: string | null;

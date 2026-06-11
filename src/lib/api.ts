@@ -6,6 +6,7 @@ import type {
   BookExportStatus,
   BookStatus,
   CatalogEntry,
+  Competition,
   ChapterResponse,
   ChapterStatusResponse,
   ExportStatus,
@@ -192,6 +193,10 @@ export const api = {
   // ── Admin ─────────────────────────────────────────────────────────────────
   async getAdminActivity(): Promise<AdminActivity> {
     return handle(await authedFetch("/api/admin/activity"));
+  },
+
+  async getCompetition(): Promise<Competition> {
+    return handle(await authedFetch("/api/admin/competition"));
   },
 
   async getVersions(): Promise<ChapterVersions[]> {

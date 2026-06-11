@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { relativeTimeFrom } from "@/lib/format";
+import { fmtDateTimeWAT, fmtDayLabel } from "@/lib/format";
 import type { AdminActivity } from "@/lib/types";
 import { UserMenu } from "@/components/UserMenu";
 import { useIsAdmin } from "@/hooks/useRole";
@@ -59,6 +59,20 @@ export default function AdminPage() {
       </header>
 
       <div className="mx-auto max-w-4xl px-4 py-4 space-y-5 md:py-6">
+        {/* Competition shortcut */}
+        <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="m-0 text-base font-semibold">🏆 Compétition</h2>
+            <p className="mt-1 text-sm text-muted">Classement des 2 transcripteurs depuis le point de départ + suivi par jour.</p>
+          </div>
+          <Link
+            href="/admin/competition"
+            className="inline-flex min-h-11 items-center rounded bg-accent px-4 py-2.5 font-semibold text-black hover:bg-accent2 hover:text-white"
+          >
+            Ouvrir →
+          </Link>
+        </section>
+
         {/* Download shortcut */}
         <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -67,7 +81,7 @@ export default function AdminPage() {
           </div>
           <Link
             href="/telechargement"
-            className="inline-flex min-h-11 items-center rounded bg-accent px-4 py-2.5 font-semibold text-black hover:bg-accent2 hover:text-white"
+            className="inline-flex min-h-11 items-center rounded border border-border px-4 py-2.5 text-sm font-semibold hover:bg-panel2"
           >
             Ouvrir →
           </Link>
@@ -108,7 +122,7 @@ export default function AdminPage() {
                         <th className="text-right font-normal py-1.5 pr-3">Segments</th>
                         <th className="text-right font-normal py-1.5 pr-3">Chapitres</th>
                         <th className="text-right font-normal py-1.5 pr-3">Livres</th>
-                        <th className="text-right font-normal py-1.5">Dernière activité</th>
+                        <th className="text-right font-normal py-1.5">Dernière activité (WAT)</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -118,8 +132,8 @@ export default function AdminPage() {
                           <td className="py-1.5 pr-3 text-right tabular-nums font-semibold">{t.total_segments}</td>
                           <td className="py-1.5 pr-3 text-right tabular-nums">{t.chapters}</td>
                           <td className="py-1.5 pr-3 text-right tabular-nums">{t.books}</td>
-                          <td className="py-1.5 text-right text-muted text-xs">
-                            {t.last_active ? relativeTimeFrom(t.last_active) : "—"}
+                          <td className="py-1.5 text-right text-muted text-xs tabular-nums">
+                            {t.last_active ? fmtDateTimeWAT(t.last_active) : "—"}
                           </td>
                         </tr>
                       ))}
@@ -133,7 +147,7 @@ export default function AdminPage() {
             <section className="rounded-xl border border-border bg-panel p-4" data-testid="daily">
               <h2 className="mb-1 text-xs uppercase tracking-wider text-muted">Par jour</h2>
               <p className="mb-3 text-xs text-muted">
-                Suivi démarré au déploiement — pas d&apos;historique antérieur.
+                Jours en heure du Bénin (WAT). Suivi démarré au déploiement — pas d&apos;historique antérieur.
               </p>
               {data.days.length === 0 ? (
                 <p className="text-sm text-muted">Pas encore d&apos;activité enregistrée.</p>
@@ -141,7 +155,7 @@ export default function AdminPage() {
                 <div className="space-y-4">
                   {data.days.map((d) => (
                     <div key={d.day}>
-                      <h3 className="mb-1.5 font-mono text-sm font-semibold">{d.day}</h3>
+                      <h3 className="mb-1.5 font-mono text-sm font-semibold">{fmtDayLabel(d.day)}</h3>
                       <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
                         <table className="w-full text-sm min-w-[360px]">
                           <thead>

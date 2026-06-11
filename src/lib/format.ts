@@ -77,6 +77,31 @@ export function relativeTimeFrom(iso: string, now: number = Date.now()): string 
   return `il y a ${d} j`;
 }
 
+// Application timezone offset: WAT (UTC+1, no DST). Dates are rendered in this
+// zone regardless of the viewer's locale, so the competition reads the same in
+// Benin and anywhere else.
+const WAT_OFFSET_MIN = 60;
+const FR_WEEKDAYS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+
+/** Absolute "JJ/MM/AAAA HH:MM" (WAT) for a backend timestamp. "" if unparseable. */
+export function fmtDateTimeWAT(iso: string): string {
+  const t = parseUtcMs(iso);
+  if (!Number.isFinite(t)) return "";
+  const d = new Date(t + WAT_OFFSET_MIN * 60_000);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ` +
+    `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+}
+
+/** "YYYY-MM-DD" (already a WAT calendar day) → "jeu. 11/06/2026". */
+export function fmtDayLabel(day: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day.trim());
+  if (!m) return day;
+  const [, y, mo, d] = m;
+  const wd = new Date(`${day}T12:00:00Z`).getUTCDay();
+  return `${FR_WEEKDAYS[wd]} ${d}/${mo}/${y}`;
+}
+
 /**
  * Rebuild contiguous 1-based indices after sorting segments by start_ms.
  */
