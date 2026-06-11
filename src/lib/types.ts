@@ -157,6 +157,31 @@ export type Competition = {
   days: ActivityDay[];               // per WAT-day breakdown (from start_day on)
 };
 
+// ── Forced-alignment prototype (experimental) ───────────────────────────────
+export type AlignSegment = {
+  idx: number;
+  start_ms: number;
+  end_ms: number;
+  text: string;
+  score: number;        // 0-1 alignment confidence
+};
+
+export type AlignedChapter = {
+  book: string;
+  chapter: number;
+  n_segments: number;
+  mean_score: number;
+  duration_ms: number;
+};
+
+export type Alignment = {
+  book: string;
+  chapter: number;
+  duration_ms: number;
+  mean_score: number;
+  segments: AlignSegment[];
+};
+
 export type SessionVersion = {
   id: string;
   user_email: string | null;

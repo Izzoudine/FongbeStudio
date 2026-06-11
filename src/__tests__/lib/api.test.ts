@@ -154,6 +154,19 @@ describe("api client", () => {
     expect(out.baseline).toEqual([]);
   });
 
+  it("getAlignedChapters GETs /api/align/chapters", async () => {
+    fetchMock.mockReturnValue(ok([{ book: "EXO", chapter: 11, n_segments: 16, mean_score: 0.87, duration_ms: 210000 }]));
+    const out = await api.getAlignedChapters();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/align/chapters");
+    expect(out[0].book).toBe("EXO");
+  });
+
+  it("getAlignment GETs /api/align/{book}/{chapter}", async () => {
+    fetchMock.mockReturnValue(ok({ book: "EXO", chapter: 11, duration_ms: 210000, mean_score: 0.87, segments: [] }));
+    await api.getAlignment("EXO", 11);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/align/EXO/11");
+  });
+
   it("getVersions GETs /api/admin/versions", async () => {
     fetchMock.mockReturnValue(ok([]));
     await api.getVersions();

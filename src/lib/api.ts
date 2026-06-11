@@ -4,6 +4,8 @@ import type {
   AnalysisResponse,
   ChapterVersions,
   BookExportStatus,
+  AlignedChapter,
+  Alignment,
   BookStatus,
   CatalogEntry,
   Competition,
@@ -197,6 +199,15 @@ export const api = {
 
   async getCompetition(): Promise<Competition> {
     return handle(await authedFetch("/api/admin/competition"));
+  },
+
+  // ── Forced-alignment prototype (experimental, admin) ──────────────────────
+  async getAlignedChapters(): Promise<AlignedChapter[]> {
+    return handle(await authedFetch("/api/align/chapters"));
+  },
+
+  async getAlignment(book: string, chapter: number): Promise<Alignment> {
+    return handle(await authedFetch(`/api/align/${book}/${chapter}`));
   },
 
   async getVersions(): Promise<ChapterVersions[]> {
