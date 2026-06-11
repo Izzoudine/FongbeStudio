@@ -149,10 +149,12 @@ export type CompetitionBaseline = {
 };
 
 export type Competition = {
+  start_day: string;                 // 'YYYY-MM-DD' (WAT) the race officially starts
+  started: boolean;                  // false until start_day is reached
   kickoff: string | null;            // ISO timestamp the baseline was frozen
   baseline: CompetitionBaseline[];   // starting standings (frozen)
   current: TranscriberTotal[];       // live standings
-  days: ActivityDay[];               // per WAT-day breakdown
+  days: ActivityDay[];               // per WAT-day breakdown (from start_day on)
 };
 
 export type SessionVersion = {

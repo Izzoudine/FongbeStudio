@@ -112,8 +112,23 @@ export default function CompetitionPage() {
 
         {data && (
           <>
-            {/* Who's on top — headline banner */}
-            {leader && (
+            {/* Not started yet — countdown banner */}
+            {!data.started && (
+              <section
+                className="rounded-xl border border-border bg-panel2 p-4"
+                data-testid="not-started-banner"
+              >
+                <p className="m-0 text-sm">
+                  <span className="text-lg" aria-hidden>🏁</span>{" "}
+                  La compétition démarre le{" "}
+                  <strong>{fmtDayLabel(data.start_day)}</strong> à 00:00 (WAT). Le classement
+                  ci-dessous est l&apos;état actuel — le point de départ sera figé à ce moment-là.
+                </p>
+              </section>
+            )}
+
+            {/* Who's on top — headline banner (once started) */}
+            {data.started && leader && (
               <section
                 className="rounded-xl border border-accent/40 bg-accent/10 p-4"
                 data-testid="leader-banner"
@@ -152,7 +167,9 @@ export default function CompetitionPage() {
                 )}
               </div>
               <p className="mb-3 text-xs text-muted">
-                Progrès = segments aujourd&apos;hui − segments au point de départ.
+                {data.started
+                  ? "Progrès = segments actuels − segments au point de départ."
+                  : `Aperçu des totaux actuels. La course commence le ${fmtDayLabel(data.start_day)}.`}
               </p>
               {ranking.length === 0 ? (
                 <p className="text-sm text-muted">Aucun transcripteur.</p>
@@ -169,20 +186,22 @@ export default function CompetitionPage() {
                     </thead>
                     <tbody>
                       {ranking.map((r, i) => {
-                        const leader = i === 0 && r.progress > 0;
+                        const isLeader = data.started && i === 0 && r.progress > 0;
                         return (
                           <tr
                             key={r.email}
-                            className={`border-t border-border ${leader ? "bg-accent/10" : ""}`}
+                            className={`border-t border-border ${isLeader ? "bg-accent/10" : ""}`}
                           >
                             <td className="py-2 pr-3 font-mono">
-                              <span className="mr-1.5" aria-hidden>{MEDALS[i] ?? "•"}</span>
+                              <span className="mr-1.5" aria-hidden>{data.started ? (MEDALS[i] ?? "•") : "•"}</span>
                               {shortEmail(r.email)}
                             </td>
-                            <td className="py-2 pr-3 text-right tabular-nums text-muted">{r.start}</td>
+                            <td className="py-2 pr-3 text-right tabular-nums text-muted">
+                              {data.started ? r.start : "—"}
+                            </td>
                             <td className="py-2 pr-3 text-right tabular-nums font-semibold">{r.now}</td>
-                            <td className={`py-2 text-right tabular-nums font-semibold ${r.progress > 0 ? "text-ok" : "text-muted"}`}>
-                              {r.progress > 0 ? `+${r.progress}` : r.progress}
+                            <td className={`py-2 text-right tabular-nums font-semibold ${data.started && r.progress > 0 ? "text-ok" : "text-muted"}`}>
+                              {data.started ? (r.progress > 0 ? `+${r.progress}` : r.progress) : "—"}
                             </td>
                           </tr>
                         );
