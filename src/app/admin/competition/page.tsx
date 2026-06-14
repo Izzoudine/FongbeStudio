@@ -61,12 +61,12 @@ export default function CompetitionPage() {
   // Backend sends days newest-first; the chart reads left→right chronological.
   const chartDays = useMemo(() => (data ? [...data.days].reverse() : []), [data]);
 
-  // Overall leader by current total (who's "on top" right now) + the gap.
+  // Leader of the RACE = most progress since kickoff; gap = progress lead.
+  // (`ranking` is already sorted by progress desc.)
   const leader = useMemo(() => {
     if (ranking.length === 0) return null;
-    const byTotal = [...ranking].sort((a, b) => b.now - a.now);
-    const gap = byTotal.length > 1 ? byTotal[0].now - byTotal[1].now : byTotal[0].now;
-    return { ...byTotal[0], gap };
+    const gap = ranking.length > 1 ? ranking[0].progress - ranking[1].progress : ranking[0].progress;
+    return { ...ranking[0], gap };
   }, [ranking]);
 
   if (isAdmin === null) {
