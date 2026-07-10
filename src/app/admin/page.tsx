@@ -63,7 +63,7 @@ export default function AdminPage() {
         <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="m-0 text-base font-semibold">🏆 Compétition</h2>
-            <p className="mt-1 text-sm text-muted">Classement des 2 transcripteurs depuis le point de départ + suivi par jour.</p>
+            <p className="mt-1 text-sm text-muted">Classement des transcripteurs depuis le point de départ + suivi par jour.</p>
           </div>
           <Link
             href="/admin/competition"
