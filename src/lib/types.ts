@@ -40,6 +40,7 @@ export type SessionRow = {
   created_at: string;
   updated_at: string;
   user_email: string | null;
+  finished_at?: string | null;
 };
 
 export type Segment = {
@@ -62,6 +63,7 @@ export type SessionSummary = {
   created_at: string;
   updated_at: string;
   segment_count: number;
+  finished_at?: string | null;
 };
 
 export type ExportStatus = {
@@ -287,3 +289,21 @@ export type TranslationDiffReport = {
   lemma_conflicts_total: number;
   hint?: string;
 };
+
+export interface ProgressChapter {
+  book: string;
+  chapter: number;
+  user_email: string;
+  day: string;
+  hours: number;
+  segments: number;
+}
+
+export interface Progress {
+  since: string | null;
+  total_hours: number;
+  total_chapters: number;
+  users: { user_email: string; hours: number; chapters: number; segments: number }[];
+  days: { day: string; hours: number; chapters: number }[];
+  chapters: ProgressChapter[];
+}

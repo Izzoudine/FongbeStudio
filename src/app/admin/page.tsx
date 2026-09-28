@@ -73,6 +73,20 @@ export default function AdminPage() {
           </Link>
         </section>
 
+        {/* Progress shortcut */}
+        <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="m-0 text-base font-semibold">⏱️ Avancement</h2>
+            <p className="mt-1 text-sm text-muted">Heures transcrites des chapitres finis, tous comptes, depuis une date.</p>
+          </div>
+          <Link
+            href="/admin/avancement"
+            className="inline-flex min-h-11 items-center rounded border border-border px-4 py-2.5 text-sm font-semibold hover:bg-panel2"
+          >
+            Ouvrir →
+          </Link>
+        </section>
+
         {/* Alignment prototype shortcut */}
         <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
           <div>

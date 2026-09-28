@@ -69,6 +69,8 @@ export default function EditorPage({ params }: { params: Params }) {
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   // Non-null when a split was refused for breaking the 3–15s rule; drives the
   // blocking popup. The value is which bound was violated.
   const [sizeError, setSizeError] = useState<"too_short" | "too_long" | null>(null);
@@ -84,6 +86,7 @@ export default function EditorPage({ params }: { params: Params }) {
   useEffect(() => {
     (async () => {
       const detail = await api.getSession(sessionId);
+      setFinished(Boolean(detail.session.finished_at));
       const chap = (await api.getChapter(detail.session.book, detail.session.chapter)) as ChapterReady;
       if (chap.status !== "ready") {
         push("Chapitre pas prêt — retour au picker", "err");
@@ -287,6 +290,20 @@ export default function EditorPage({ params }: { params: Params }) {
     return () => window.removeEventListener("beforeunload", onUnload);
   }, [autosave.state]);
 
+  async function toggleFinished() {
+    const next = !finished;
+    setFinishing(true);
+    try {
+      await api.setFinished(sessionId, next);
+      setFinished(next);
+      push(next ? "Chapitre marqué comme fini" : "Chapitre remis en cours", "ok");
+    } catch (e) {
+      push(`Échec : ${(e as Error).message}`, "err");
+    } finally {
+      setFinishing(false);
+    }
+  }
+
   async function runExport() {
     setExporting(true);
     try {
@@ -428,6 +445,20 @@ export default function EditorPage({ params }: { params: Params }) {
             <span className="sm:hidden">{saveLabel[autosave.state].slice(0, 1)}</span>
             <span className="hidden sm:inline">{saveLabel[autosave.state]}</span>
           </span>
+          <button
+            type="button"
+            onClick={toggleFinished}
+            disabled={finishing}
+            aria-pressed={finished}
+            data-testid="finished-toggle"
+            title={finished ? "Chapitre fini — cliquer pour le remettre en cours" : "Marquer le chapitre comme fini"}
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded border px-2.5 py-2 text-sm disabled:opacity-50 sm:px-3 ${
+              finished ? "border-ok bg-ok/15 text-ok" : "border-border hover:bg-panel2"
+            }`}
+          >
+            <span aria-hidden>{finished ? "✅" : "☐"}</span>
+            <span className="hidden sm:inline">{finished ? "Fini" : "Marquer fini"}</span>
+          </button>
           <button
             type="button"
             onClick={runExport}

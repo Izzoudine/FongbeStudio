@@ -1,5 +1,6 @@
 import { createClient } from "./supabase/client";
 import type {
+  Progress,
   AdminActivity,
   AnalysisResponse,
   ChapterVersions,
@@ -131,6 +132,12 @@ export const api = {
     }));
   },
 
+  async setFinished(id: string, finished: boolean): Promise<{ ok: true; finished_at: string | null }> {
+    return handle(await authedFetch(`/api/session/${id}/finished`, {
+      method: "PUT", headers: jsonHeaders, body: JSON.stringify({ finished }),
+    }));
+  },
+
   async triggerExport(id: string): Promise<{ export_id: number; status: string }> {
     return handle(await authedFetch(`/api/session/${id}/export`, { method: "POST" }));
   },
@@ -199,6 +206,11 @@ export const api = {
 
   async getCompetition(): Promise<Competition> {
     return handle(await authedFetch("/api/admin/competition"));
+  },
+
+  async getProgress(since?: string): Promise<Progress> {
+    const q = since ? `?since=${encodeURIComponent(since)}` : "";
+    return handle(await authedFetch(`/api/admin/progress${q}`));
   },
 
   // ── Forced-alignment prototype (experimental, admin) ──────────────────────
