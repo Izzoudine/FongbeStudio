@@ -20,6 +20,8 @@ type Params = Promise<{ sessionId: string }>;
 // refused and the user is told why via a popup.
 const SEG_MIN_MS = 5000;
 const SEG_MAX_MS = 15000;
+// Step of the per-segment start/end nudge buttons.
+const NUDGE_MS = 200;
 
 function LoadingStep({ label, state }: { label: string; state: "pending" | "active" | "done" }) {
   return (
@@ -76,6 +78,9 @@ export default function EditorPage({ params }: { params: Params }) {
   const [sizeError, setSizeError] = useState<"too_short" | "too_long" | null>(null);
 
   const wsControl = useRef<WaveformControl | null>(null);
+  // The chapter text panel — a selection inside it is pasted into the segment
+  // created by the S shortcut.
+  const textRef = useRef<HTMLPreElement>(null);
   // Becomes true once the initial server load has settled — gates the
   // localStorage mirror so we never persist before we've hydrated.
   const [hydrated, setHydrated] = useState(false);
@@ -197,6 +202,12 @@ export default function EditorPage({ params }: { params: Params }) {
     if (!duration) return;
     const liveSec = wsControl.current?.currentTime();
     const t_ms = Number.isFinite(liveSec) ? Math.round((liveSec as number) * 1000) : cursor;
+    // Text selected in the chapter panel (and only there) goes into the new segment.
+    const sel = typeof window !== "undefined" ? window.getSelection() : null;
+    const picked =
+      sel && !sel.isCollapsed && textRef.current?.contains(sel.anchorNode)
+        ? sel.toString().trim()
+        : "";
     const res = splitAt(
       segments,
       t_ms,
@@ -214,9 +225,22 @@ export default function EditorPage({ params }: { params: Params }) {
       }
       return;
     }
-    setSegments(res.segments);
+    let next = res.segments;
+    let filled = false;
+    if (picked) {
+      // The segment that now ends at the cut is the one just delimited.
+      const target = next.find((s) => s.end_ms === t_ms);
+      if (target && !target.text.trim()) {
+        next = next.map((s) => (s === target ? { ...s, text: picked } : s));
+        filled = true;
+      }
+      sel?.removeAllRanges();
+    }
+    setSegments(next);
     markDirty();
-    push("Segment créé", "ok");
+    if (filled) push("Segment créé avec le texte sélectionné", "ok");
+    else if (picked) push("Segment créé — il avait déjà un texte, sélection ignorée", "err");
+    else push("Segment créé", "ok");
   }, [segments, cursor, duration, push, markDirty]);
 
   // Region drag → update segment bounds
@@ -241,6 +265,51 @@ export default function EditorPage({ params }: { params: Params }) {
     // Play only this segment's audio and stop at its end — same on web & mobile.
     wsControl.current?.playSegment(seg.start_ms / 1000, seg.end_ms / 1000);
   }, []);
+
+  // Move one edge of a segment by `deltaMs` without touching the rest of the
+  // work. A neighbour that shares that edge (no gap) moves with it, so segments
+  // never overlap nor open a hole. Every touched segment must keep 5–15 s.
+  // The adjusted segment is replayed so the change can be heard at once.
+  const handleNudge = useCallback((idx: number, edge: "start" | "end", deltaMs: number) => {
+    const sorted = [...segments].sort((a, b) => a.start_ms - b.start_ms);
+    const i = sorted.findIndex((s) => s.idx === idx);
+    if (i < 0 || !duration) return;
+    const seg = { ...sorted[i] };
+    const prev = i > 0 ? { ...sorted[i - 1] } : null;
+    const nxt = i < sorted.length - 1 ? { ...sorted[i + 1] } : null;
+    const changed = [seg];
+
+    if (edge === "end") {
+      const t = Math.min(duration, seg.end_ms + deltaMs);
+      if (nxt && nxt.start_ms === seg.end_ms) { nxt.start_ms = t; changed.push(nxt); }
+      else if (nxt && t > nxt.start_ms) { push("Chevauche le segment suivant", "err"); return; }
+      seg.end_ms = t;
+    } else {
+      const t = Math.max(0, seg.start_ms + deltaMs);
+      if (prev && prev.end_ms === seg.start_ms) { prev.end_ms = t; changed.push(prev); }
+      else if (prev && t < prev.end_ms) { push("Chevauche le segment précédent", "err"); return; }
+      seg.start_ms = t;
+    }
+    for (const c of changed) {
+      const d = c.end_ms - c.start_ms;
+      if (d < SEG_MIN_MS) { setSizeError("too_short"); return; }
+      if (d > SEG_MAX_MS) { setSizeError("too_long"); return; }
+    }
+    const byIdx = new Map(changed.map((c) => [c.idx, c]));
+    setSegments((cur) => reindex(cur.map((s) => byIdx.get(s.idx) ?? s)));
+    markDirty();
+    wsControl.current?.playSegment(seg.start_ms / 1000, seg.end_ms / 1000);
+  }, [segments, duration, push, markDirty]);
+
+  // "Fin ici": put the segment's end on the live playhead.
+  const handleEndAtCursor = useCallback((idx: number) => {
+    const seg = segments.find((s) => s.idx === idx);
+    const liveSec = wsControl.current?.currentTime();
+    if (!seg || !Number.isFinite(liveSec)) return;
+    const t = Math.round((liveSec as number) * 1000);
+    if (t <= seg.start_ms) { push("Place le curseur après le début du segment", "err"); return; }
+    handleNudge(idx, "end", t - seg.end_ms);
+  }, [segments, handleNudge, push]);
 
   const handleClearAll = useCallback(() => {
     if (!confirm("Effacer tous les segments ?")) return;
@@ -349,6 +418,13 @@ export default function EditorPage({ params }: { params: Params }) {
     "text-muted";
 
   const isReady = chapter !== null && duration > 0;
+
+  // Time elapsed since the end of the last segment — tells the transcriber
+  // when the next cut is valid (5–15 s).
+  const lastEnd = segments.reduce((m, s) => Math.max(m, s.end_ms), 0);
+  const sinceLast = cursor - lastEnd;
+  const sinceClass =
+    sinceLast < SEG_MIN_MS ? "text-warn" : sinceLast > SEG_MAX_MS ? "text-err" : "text-ok";
 
   return (
     <main className="h-[100dvh] flex flex-col relative overflow-x-hidden">
@@ -541,7 +617,16 @@ export default function EditorPage({ params }: { params: Params }) {
                 >
                   <span aria-hidden>🧹</span>
                 </button>
-                <span className="ml-auto font-mono text-[11px] text-muted whitespace-nowrap sm:text-xs">
+                {sinceLast > 0 && (
+                  <span
+                    className={`ml-auto font-mono text-xs font-semibold whitespace-nowrap sm:text-sm ${sinceClass}`}
+                    data-testid="since-last"
+                    title="Temps écoulé depuis la fin du dernier segment (un segment doit faire 5 à 15 s)"
+                  >
+                    +{(sinceLast / 1000).toFixed(1).replace(".", ",")} s
+                  </span>
+                )}
+                <span className={`${sinceLast > 0 ? "" : "ml-auto "}font-mono text-[11px] text-muted whitespace-nowrap sm:text-xs`}>
                   <span data-testid="current-time">{fmtMs(cursor)}</span>
                   {" / "}
                   <span data-testid="total-time">{fmtMs(duration)}</span>
@@ -562,6 +647,9 @@ export default function EditorPage({ params }: { params: Params }) {
               onPlay={handlePlaySegment}
               onTextChange={(t) => handleTextChange(seg.idx, t)}
               onDelete={() => handleDelete(seg.idx)}
+              onNudge={(edge, delta) => handleNudge(seg.idx, edge, delta)}
+              onEndAtCursor={() => handleEndAtCursor(seg.idx)}
+              nudgeMs={NUDGE_MS}
             />
           ))}
         </section>
@@ -571,7 +659,11 @@ export default function EditorPage({ params }: { params: Params }) {
             <summary className="cursor-pointer list-none text-xs uppercase tracking-wider text-muted mb-2.5 min-h-11 flex items-center lg:cursor-default lg:min-h-0">
               <span className="lg:hidden">▸ </span>Texte complet
             </summary>
-            <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[55vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
+            <p className="mb-2 text-xs text-muted">
+              Sélectionne un passage puis appuie sur{" "}
+              <kbd className="rounded border border-border px-1">S</kbd> : le segment est créé avec ce texte.
+            </p>
+            <pre ref={textRef} className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[55vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
               {chapter ? (
                 <ChapterText text={stripVerseNumbers(chapter.text)} resume={resumeText} />
               ) : (

@@ -64,4 +64,37 @@ describe("<SegmentRow />", () => {
     await userEvent.click(screen.getByLabelText("delete-segment"));
     expect(onDelete).toHaveBeenCalledOnce();
   });
+
+  it("hides the adjust buttons when no onNudge is given", () => {
+    render(<SegmentRow segment={base} onPlay={vi.fn()} onTextChange={vi.fn()} onDelete={vi.fn()} />);
+    expect(screen.queryByTestId("segment-adjust")).toBeNull();
+  });
+
+  it("nudges start/end by the configured step and sets the end at the cursor", async () => {
+    const onNudge = vi.fn();
+    const onEndAtCursor = vi.fn();
+    render(
+      <SegmentRow
+        segment={base}
+        onPlay={vi.fn()}
+        onTextChange={vi.fn()}
+        onDelete={vi.fn()}
+        onNudge={onNudge}
+        onEndAtCursor={onEndAtCursor}
+        nudgeMs={200}
+      />
+    );
+    await userEvent.click(screen.getByLabelText("début plus tôt"));
+    await userEvent.click(screen.getByLabelText("début plus tard"));
+    await userEvent.click(screen.getByLabelText("fin plus tôt"));
+    await userEvent.click(screen.getByLabelText("fin plus tard"));
+    await userEvent.click(screen.getByLabelText("fin au curseur"));
+    expect(onNudge.mock.calls).toEqual([
+      ["start", -200],
+      ["start", 200],
+      ["end", -200],
+      ["end", 200],
+    ]);
+    expect(onEndAtCursor).toHaveBeenCalledOnce();
+  });
 });
