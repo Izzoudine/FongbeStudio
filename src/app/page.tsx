@@ -17,6 +17,14 @@ export default function HomePage() {
             📊 <span className="hidden sm:inline">&nbsp;Analyse du corpus</span>
             <span className="sm:hidden">&nbsp;Analyse</span>
           </Link>
+          <Link
+            href="/mon-travail"
+            className="inline-flex min-h-11 items-center rounded border border-border px-3 py-2 text-sm hover:bg-panel2"
+            aria-label="Mon travail"
+          >
+            📋
+            <span className="hidden sm:inline">&nbsp;Mon travail</span>
+          </Link>
           <AdminLink />
           <span className="hidden md:inline text-muted text-sm">FON13 · bible.com</span>
           <UserMenu />

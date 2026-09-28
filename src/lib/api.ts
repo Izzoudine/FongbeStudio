@@ -1,5 +1,6 @@
 import { createClient } from "./supabase/client";
 import type {
+  MyFinished,
   Progress,
   AdminActivity,
   AnalysisResponse,
@@ -130,6 +131,14 @@ export const api = {
     return handle(await authedFetch(`/api/session/${id}/segments`, {
       method: "PUT", headers: jsonHeaders, body: JSON.stringify({ segments }),
     }));
+  },
+
+  async getMyFinished(since?: string, email?: string): Promise<MyFinished> {
+    const q = new URLSearchParams();
+    if (since) q.set("since", since);
+    if (email) q.set("email", email);
+    const qs = q.toString();
+    return handle(await authedFetch(`/api/me/finished${qs ? `?${qs}` : ""}`));
   },
 
   async setFinished(id: string, finished: boolean): Promise<{ ok: true; finished_at: string | null }> {

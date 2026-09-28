@@ -73,6 +73,7 @@ export default function EditorPage({ params }: { params: Params }) {
   const [exporting, setExporting] = useState(false);
   const [finished, setFinished] = useState(false);
   const [finishing, setFinishing] = useState(false);
+  const [goingNext, setGoingNext] = useState(false);
   // Non-null when a split was refused for breaking the 3–15s rule; drives the
   // blocking popup. The value is which bound was violated.
   const [sizeError, setSizeError] = useState<"too_short" | "too_long" | null>(null);
@@ -387,6 +388,43 @@ export default function EditorPage({ params }: { params: Params }) {
     }
   }
 
+  // Open the next chapter (next number, or chapter 1 of the next book in the
+  // catalog) without going back to the home page: save, warm it, get/create
+  // the session, then load it fresh.
+  async function goNextChapter() {
+    if (!chapter || goingNext) return;
+    setGoingNext(true);
+    try {
+      await autosave.flush();
+      const catalog = await api.getCatalog();
+      const i = catalog.findIndex((b) => b.code === chapter.book);
+      let book = chapter.book;
+      let num = chapter.chapter + 1;
+      if (i < 0 || num > catalog[i].chapters) {
+        if (i < 0 || i + 1 >= catalog.length) {
+          push("C'était le dernier chapitre", "ok");
+          return;
+        }
+        book = catalog[i + 1].code;
+        num = 1;
+      }
+      push(`Préparation de ${book} ${num}…`, "ok");
+      await api.getChapter(book, num);
+      for (let k = 0; k < 60; k++) {
+        const st = await api.getChapterStatus(book, num);
+        if (st.status === "ready") break;
+        if (st.status === "failed") throw new Error(st.error ?? "chapitre indisponible");
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      const sess = await api.createSession(book, num);
+      // Full load so every per-chapter state of this page starts clean.
+      window.location.assign(`/editor/${sess.id}`);
+    } catch (e) {
+      push(`Chapitre suivant impossible : ${(e as Error).message}`, "err");
+      setGoingNext(false);
+    }
+  }
+
   async function runExport() {
     setExporting(true);
     try {
@@ -609,6 +647,18 @@ export default function EditorPage({ params }: { params: Params }) {
           >
             <span aria-hidden>{finished ? "✅" : "☐"}</span>
             <span className="hidden sm:inline">{finished ? "Fini" : "Marquer fini"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={goNextChapter}
+            disabled={goingNext || !chapter}
+            data-testid="next-chapter"
+            title="Passer au chapitre suivant (le travail est enregistré avant)"
+            aria-label="Chapitre suivant"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded border border-border px-2.5 py-2 text-sm hover:bg-panel2 disabled:opacity-50 sm:px-3"
+          >
+            <span className="hidden sm:inline">{goingNext ? "Ouverture…" : "Suivant"}</span>
+            <span aria-hidden>{goingNext ? "…" : "▶"}</span>
           </button>
           <button
             type="button"

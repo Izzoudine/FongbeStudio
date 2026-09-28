@@ -307,3 +307,15 @@ export interface Progress {
   days: { day: string; hours: number; chapters: number }[];
   chapters: ProgressChapter[];
 }
+
+export interface MyFinished {
+  email: string | null;
+  accounts: string[];
+  total_hours: number;
+  total_chapters: number;
+  days: {
+    day: string;
+    hours: number;
+    chapters: { session_id: string; book: string; chapter: number; hours: number; segments: number }[];
+  }[];
+}
