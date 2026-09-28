@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ChapterText, nextTextStart } from "@/components/ChapterText";
 
@@ -15,6 +15,11 @@ describe("nextTextStart", () => {
 });
 
 describe("<ChapterText />", () => {
+  // jsdom has no layout, so no scrollIntoView (every real browser has it).
+  beforeAll(() => {
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
   it("dims the text already attributed and highlights the last passage", () => {
     render(<ChapterText text={text} resume="Ayikúngban ma ɖó wuntun." />);
     expect(screen.getByTestId("done-text")).toHaveTextContent("Mawu dá jiwu.");
