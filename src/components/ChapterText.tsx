@@ -3,10 +3,11 @@ import { useEffect, useRef } from "react";
 import { splitForHighlight } from "@/lib/format";
 
 /**
- * Renders the chapter text, highlighting the last segment the transcriber
- * worked on (`resume`) and scrolling to it once on mount — so coming back to a
- * chapter after a break, you immediately see where you left off. Falls back to
- * plain text when there's nothing to resume or the text no longer matches.
+ * Renders the chapter text. The part already given to segments (everything up
+ * to the last segment's text) is dimmed and that last passage is highlighted,
+ * so the transcriber sees at a glance what is done and where to continue; the
+ * view scrolls to it once on mount. Falls back to plain text when there's
+ * nothing yet or the last segment's text no longer matches verbatim.
  */
 export function ChapterText({ text, resume }: { text: string; resume: string | null }) {
   const markRef = useRef<HTMLElement>(null);
@@ -24,11 +25,11 @@ export function ChapterText({ text, resume }: { text: string; resume: string | n
 
   return (
     <>
-      {parts.before}
+      <span className="text-muted" data-testid="done-text">{parts.before}</span>
       <mark
         ref={markRef}
         className="rounded bg-accent/30 px-0.5 text-inherit"
-        title="Tu en étais ici"
+        title="Dernier texte attribué à un segment"
         data-testid="resume-mark"
       >
         {parts.match}
@@ -36,4 +37,42 @@ export function ChapterText({ text, resume }: { text: string; resume: string | n
       {parts.after}
     </>
   );
+}
+
+/**
+ * Offset in `text` right after the last segment's text (0 if none / not
+ * found): where the next segment's text starts.
+ */
+export function nextTextStart(text: string, resume: string | null): number {
+  if (!resume) return 0;
+  const parts = splitForHighlight(text, resume);
+  return parts ? parts.before.length + parts.match.length : 0;
+}
+
+/** Character offset of (node, offset) counted from the start of `root`. */
+export function offsetIn(root: Node, node: Node, offset: number): number {
+  const r = document.createRange();
+  r.selectNodeContents(root);
+  r.setEnd(node, offset);
+  return r.toString().length;
+}
+
+/** Select characters [start, end) of `root`'s text content. */
+export function selectRange(root: Node, start: number, end: number): void {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let pos = 0;
+  let startNode: Node | null = null, startOff = 0, endNode: Node | null = null, endOff = 0;
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const len = n.textContent?.length ?? 0;
+    if (!startNode && start <= pos + len) { startNode = n; startOff = start - pos; }
+    if (end <= pos + len) { endNode = n; endOff = end - pos; break; }
+    pos += len;
+  }
+  if (!startNode || !endNode) return;
+  const r = document.createRange();
+  r.setStart(startNode, startOff);
+  r.setEnd(endNode, endOff);
+  const sel = window.getSelection();
+  sel?.removeAllRanges();
+  sel?.addRange(r);
 }

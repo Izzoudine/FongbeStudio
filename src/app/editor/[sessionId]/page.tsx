@@ -8,7 +8,7 @@ import { readDraft, writeDraft, clearDraft, sameSegments } from "@/lib/draft";
 import type { ChapterReady, Segment } from "@/lib/types";
 import { Waveform, type WaveformControl } from "@/components/Waveform";
 import { SegmentRow } from "@/components/SegmentRow";
-import { ChapterText } from "@/components/ChapterText";
+import { ChapterText, nextTextStart, offsetIn, selectRange } from "@/components/ChapterText";
 import { useAutosave } from "@/hooks/useAutosave";
 import { useToast } from "@/components/Toast";
 import { UserMenu } from "@/components/UserMenu";
@@ -76,6 +76,8 @@ export default function EditorPage({ params }: { params: Params }) {
   // Non-null when a split was refused for breaking the 3–15s rule; drives the
   // blocking popup. The value is which bound was violated.
   const [sizeError, setSizeError] = useState<"too_short" | "too_long" | null>(null);
+  // Drives the "delete all segments?" confirmation popup.
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const wsControl = useRef<WaveformControl | null>(null);
   // The chapter text panel — a selection inside it is pasted into the segment
@@ -311,11 +313,20 @@ export default function EditorPage({ params }: { params: Params }) {
     handleNudge(idx, "end", t - seg.end_ms);
   }, [segments, handleNudge, push]);
 
+  // Click on a segment's end time: play from there on (not clipped).
+  const handlePlayFromEnd = useCallback((seg: Segment) => {
+    const ctl = wsControl.current;
+    if (!ctl) return;
+    ctl.setTime(seg.end_ms / 1000);
+    ctl.play();
+  }, []);
+
   const handleClearAll = useCallback(() => {
-    if (!confirm("Effacer tous les segments ?")) return;
+    setConfirmClear(false);
     setSegments([]);
     markDirty();
-  }, [markDirty]);
+    push("Tous les segments ont été supprimés", "ok");
+  }, [markDirty, push]);
 
   const skipBy = useCallback((deltaSec: number) => {
     const ctl = wsControl.current;
@@ -331,6 +342,10 @@ export default function EditorPage({ params }: { params: Params }) {
       if (tag === "TEXTAREA" || tag === "INPUT") return;
       // While the size popup is up, swallow the transport shortcuts; any of
       // Escape / Enter / Space just dismisses it.
+      if (confirmClear) {
+        if (e.key === "Escape") { e.preventDefault(); setConfirmClear(false); }
+        return;
+      }
       if (sizeError) {
         if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -345,7 +360,7 @@ export default function EditorPage({ params }: { params: Params }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [handleSplit, skipBy, sizeError]);
+  }, [handleSplit, skipBy, sizeError, confirmClear]);
 
   // Beforeunload warning — we can't sendBeacon because the Authorization
   // header isn't supported on beacons. Best effort: warn the user.
@@ -417,6 +432,25 @@ export default function EditorPage({ params }: { params: Params }) {
     autosave.state === "saving" || autosave.state === "dirty" ? "text-warn" :
     "text-muted";
 
+  const chapterText = useMemo(() => (chapter ? stripVerseNumbers(chapter.text) : ""), [chapter]);
+
+  const handleTextDoubleClick = useCallback(() => {
+    const root = textRef.current;
+    const sel = window.getSelection();
+    if (!root || !sel || sel.rangeCount === 0) return;
+    const r = sel.getRangeAt(0);
+    if (!root.contains(r.endContainer)) return;
+    const end = offsetIn(root, r.endContainer, r.endOffset);
+    // Skip leading spaces/newlines after the previous segment's text.
+    let start = nextTextStart(chapterText, resumeText);
+    while (start < end && /\s/.test(chapterText[start])) start++;
+    if (end <= start) {
+      push("Double-clique après le texte déjà attribué", "err");
+      return;
+    }
+    selectRange(root, start, end);
+  }, [chapterText, resumeText, push]);
+
   const isReady = chapter !== null && duration > 0;
 
   // Time elapsed since the end of the last segment — tells the transcriber
@@ -462,6 +496,48 @@ export default function EditorPage({ params }: { params: Params }) {
             >
               Compris
             </button>
+          </div>
+        </div>
+      )}
+      {confirmClear && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="clear-title"
+          aria-describedby="clear-desc"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-bg/80 backdrop-blur-md p-4"
+          onClick={() => setConfirmClear(false)}
+        >
+          <div
+            className="w-[min(380px,90vw)] rounded-2xl border border-border bg-panel p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center gap-3">
+              <span className="text-2xl" aria-hidden>🧹</span>
+              <h2 id="clear-title" className="m-0 text-base font-semibold">Supprimer tous les segments ?</h2>
+            </div>
+            <p id="clear-desc" className="mb-5 text-sm text-muted">
+              Les <strong className="text-white">{segments.length} segments</strong> de ce chapitre et leur
+              texte seront effacés. Cette action ne peut pas être annulée.
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setConfirmClear(false)}
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded border border-border px-4 py-2.5 text-sm hover:bg-panel2"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handleClearAll}
+                data-testid="confirm-clear"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded bg-err px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+              >
+                Tout supprimer
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -610,7 +686,7 @@ export default function EditorPage({ params }: { params: Params }) {
                 </button>
                 <button
                   type="button"
-                  onClick={handleClearAll}
+                  onClick={() => setConfirmClear(true)}
                   aria-label="Effacer tous les segments"
                   title="Effacer tous les segments"
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border bg-transparent text-base hover:bg-panel2 hover:text-err"
@@ -645,6 +721,7 @@ export default function EditorPage({ params }: { params: Params }) {
               key={seg.idx}
               segment={seg}
               onPlay={handlePlaySegment}
+              onPlayFromEnd={handlePlayFromEnd}
               onTextChange={(t) => handleTextChange(seg.idx, t)}
               onDelete={() => handleDelete(seg.idx)}
               onNudge={(edge, delta) => handleNudge(seg.idx, edge, delta)}
@@ -660,12 +737,13 @@ export default function EditorPage({ params }: { params: Params }) {
               <span className="lg:hidden">▸ </span>Texte complet
             </summary>
             <p className="mb-2 text-xs text-muted">
-              Sélectionne un passage puis appuie sur{" "}
+              Double-clique sur le dernier mot du passage (ou sélectionne-le), puis appuie sur{" "}
               <kbd className="rounded border border-border px-1">S</kbd> : le segment est créé avec ce texte.
+              Le texte déjà attribué est grisé.
             </p>
-            <pre ref={textRef} className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[55vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
+            <pre ref={textRef} onDoubleClick={handleTextDoubleClick} className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[55vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
               {chapter ? (
-                <ChapterText text={stripVerseNumbers(chapter.text)} resume={resumeText} />
+                <ChapterText text={chapterText} resume={resumeText} />
               ) : (
                 "…"
               )}

@@ -97,4 +97,16 @@ describe("<SegmentRow />", () => {
     ]);
     expect(onEndAtCursor).toHaveBeenCalledOnce();
   });
+
+  it("start time plays the segment, end time plays from the end", async () => {
+    const onPlay = vi.fn();
+    const onPlayFromEnd = vi.fn();
+    render(
+      <SegmentRow segment={base} onPlay={onPlay} onPlayFromEnd={onPlayFromEnd} onTextChange={vi.fn()} onDelete={vi.fn()} />
+    );
+    await userEvent.click(screen.getByLabelText("lire depuis le début"));
+    await userEvent.click(screen.getByLabelText("lire depuis la fin"));
+    expect(onPlay).toHaveBeenCalledWith(base);
+    expect(onPlayFromEnd).toHaveBeenCalledWith(base);
+  });
 });

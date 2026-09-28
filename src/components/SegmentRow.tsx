@@ -5,6 +5,8 @@ import type { Segment } from "@/lib/types";
 type Props = {
   segment: Segment;
   onPlay: (seg: Segment) => void;
+  /** Play from the segment's end onward (what comes right after it). */
+  onPlayFromEnd?: (seg: Segment) => void;
   onTextChange: (text: string) => void;
   onDelete: () => void;
   /** Move the start or end edge by `deltaMs` (negative = earlier). */
@@ -17,7 +19,7 @@ type Props = {
 const nudgeBtn =
   "inline-flex h-8 min-w-8 items-center justify-center rounded border border-border px-1.5 font-mono text-[11px] text-muted hover:bg-panel2 hover:text-white";
 
-export function SegmentRow({ segment, onPlay, onTextChange, onDelete, onNudge, onEndAtCursor, nudgeMs = 200 }: Props) {
+export function SegmentRow({ segment, onPlay, onPlayFromEnd, onTextChange, onDelete, onNudge, onEndAtCursor, nudgeMs = 200 }: Props) {
   const step = (nudgeMs / 1000).toFixed(1).replace(".", ",");
   return (
     <div
@@ -30,14 +32,38 @@ export function SegmentRow({ segment, onPlay, onTextChange, onDelete, onNudge, o
       </div>
 
       <div className="flex flex-col">
-        <button
-          type="button"
-          onClick={() => onPlay(segment)}
-          className="inline-flex min-h-11 items-center font-mono text-xs text-accent hover:text-accent2 text-left"
-          title="Lire ce segment (s'arrête à la fin)"
-        >
-          {fmtMs(segment.start_ms)} → {fmtMs(segment.end_ms)}
-        </button>
+        {onPlayFromEnd ? (
+          <div className="flex min-h-11 items-center gap-1 font-mono text-xs">
+            <button
+              type="button"
+              onClick={() => onPlay(segment)}
+              className="text-accent hover:text-accent2 underline-offset-2 hover:underline"
+              title="Lire depuis le début du segment (s'arrête à sa fin)"
+              aria-label="lire depuis le début"
+            >
+              {fmtMs(segment.start_ms)}
+            </button>
+            <span className="text-muted">→</span>
+            <button
+              type="button"
+              onClick={() => onPlayFromEnd(segment)}
+              className="text-accent hover:text-accent2 underline-offset-2 hover:underline"
+              title="Lire à partir de la fin du segment"
+              aria-label="lire depuis la fin"
+            >
+              {fmtMs(segment.end_ms)}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onPlay(segment)}
+            className="inline-flex min-h-11 items-center font-mono text-xs text-accent hover:text-accent2 text-left"
+            title="Lire ce segment (s'arrête à la fin)"
+          >
+            {fmtMs(segment.start_ms)} → {fmtMs(segment.end_ms)}
+          </button>
+        )}
         <span className="font-mono text-[11px] text-muted" aria-label="segment-duration">
           durée {fmtDurationMs(segment.end_ms - segment.start_ms)}
         </span>
