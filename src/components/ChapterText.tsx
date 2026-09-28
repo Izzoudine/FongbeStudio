@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { splitForHighlight } from "@/lib/format";
+import { locateProgress } from "@/lib/format";
 
 /**
  * Renders the chapter text. The part already given to segments (everything up
@@ -9,19 +9,25 @@ import { splitForHighlight } from "@/lib/format";
  * view scrolls to it once on mount. Falls back to plain text when there's
  * nothing yet or the last segment's text no longer matches verbatim.
  */
-export function ChapterText({ text, resume }: { text: string; resume: string | null }) {
+export function ChapterText({ text, segmentTexts }: { text: string; segmentTexts: string[] }) {
   const markRef = useRef<HTMLElement>(null);
   const scrolledRef = useRef(false);
 
+  const loc = locateProgress(text, segmentTexts);
+
   useEffect(() => {
-    if (resume && markRef.current && !scrolledRef.current) {
+    if (loc && markRef.current && !scrolledRef.current) {
       markRef.current.scrollIntoView({ block: "center", behavior: "smooth" });
       scrolledRef.current = true;
     }
-  }, [resume]);
+  }, [loc]);
 
-  const parts = resume ? splitForHighlight(text, resume) : null;
-  if (!parts) return <>{text}</>;
+  if (!loc) return <>{text}</>;
+  const parts = {
+    before: text.slice(0, loc.lastStart),
+    match: text.slice(loc.lastStart, loc.lastEnd),
+    after: text.slice(loc.lastEnd),
+  };
 
   return (
     <>
@@ -40,13 +46,11 @@ export function ChapterText({ text, resume }: { text: string; resume: string | n
 }
 
 /**
- * Offset in `text` right after the last segment's text (0 if none / not
- * found): where the next segment's text starts.
+ * Offset in `text` right after the last located segment text (0 if none):
+ * where the next segment's text starts.
  */
-export function nextTextStart(text: string, resume: string | null): number {
-  if (!resume) return 0;
-  const parts = splitForHighlight(text, resume);
-  return parts ? parts.before.length + parts.match.length : 0;
+export function nextTextStart(text: string, segmentTexts: string[]): number {
+  return locateProgress(text, segmentTexts)?.lastEnd ?? 0;
 }
 
 /** Character offset of (node, offset) counted from the start of `root`. */

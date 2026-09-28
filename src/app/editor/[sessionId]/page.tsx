@@ -172,14 +172,13 @@ export default function EditorPage({ params }: { params: Params }) {
     return () => window.removeEventListener("online", onOnline);
   }, []);
 
-  // Resume aid: the last segment that has text — highlighted in the chapter
-  // text so a returning transcriber sees where they left off.
-  const resumeText = useMemo(() => {
-    for (let i = segments.length - 1; i >= 0; i--) {
-      if (segments[i].text.trim()) return segments[i].text;
-    }
-    return null;
-  }, [segments]);
+  // Segment texts in audio order. They are located one after another in the
+  // chapter text (see locateProgress) to dim what's done, highlight where the
+  // transcriber left off, and start the double-click selection right after it.
+  const segmentTexts = useMemo(
+    () => [...segments].sort((x, y) => x.start_ms - y.start_ms).map((x) => x.text),
+    [segments]
+  );
 
   // On (re)open, park the audio playhead at the end of the last segment — the
   // frontier of their work — so pressing play continues from there. Once only.
@@ -442,14 +441,14 @@ export default function EditorPage({ params }: { params: Params }) {
     if (!root.contains(r.endContainer)) return;
     const end = offsetIn(root, r.endContainer, r.endOffset);
     // Skip leading spaces/newlines after the previous segment's text.
-    let start = nextTextStart(chapterText, resumeText);
+    let start = nextTextStart(chapterText, segmentTexts);
     while (start < end && /\s/.test(chapterText[start])) start++;
     if (end <= start) {
       push("Double-clique après le texte déjà attribué", "err");
       return;
     }
     selectRange(root, start, end);
-  }, [chapterText, resumeText, push]);
+  }, [chapterText, segmentTexts, push]);
 
   const isReady = chapter !== null && duration > 0;
 
@@ -743,7 +742,7 @@ export default function EditorPage({ params }: { params: Params }) {
             </p>
             <pre ref={textRef} onDoubleClick={handleTextDoubleClick} className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[55vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
               {chapter ? (
-                <ChapterText text={chapterText} resume={resumeText} />
+                <ChapterText text={chapterText} segmentTexts={segmentTexts} />
               ) : (
                 "…"
               )}

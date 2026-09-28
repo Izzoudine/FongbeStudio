@@ -29,6 +29,32 @@ export function splitForHighlight(
 }
 
 /**
+ * Walk the segment texts IN ORDER through the chapter text: each one is looked
+ * up from where the previous one ended (first occurrence after it). So a
+ * sentence repeated further down the chapter can't be mistaken for the one
+ * just transcribed. Texts that no longer match verbatim (edited) are skipped.
+ *
+ * Returns where the last located text sits ([lastStart, lastEnd)) — the text
+ * before lastStart is "done" — or null if none is found.
+ */
+export function locateProgress(
+  text: string,
+  segmentTexts: string[]
+): { lastStart: number; lastEnd: number } | null {
+  let from = 0;
+  let found: { lastStart: number; lastEnd: number } | null = null;
+  for (const raw of segmentTexts) {
+    const needle = raw.trim();
+    if (!needle) continue;
+    const idx = text.indexOf(needle, from);
+    if (idx < 0) continue;
+    found = { lastStart: idx, lastEnd: idx + needle.length };
+    from = idx + needle.length;
+  }
+  return found;
+}
+
+/**
  * Convert milliseconds to "M:SS.mmm" (minute + zero-padded seconds + milliseconds).
  */
 export function fmtMs(ms: number): string {
