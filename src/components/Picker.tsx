@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import type { CatalogEntry, FinishedChapter, Testament } from "@/lib/types";
-import { useIsAdmin } from "@/hooks/useRole";
 
 export function Picker() {
   const [catalog, setCatalog] = useState<CatalogEntry[]>([]);
@@ -13,7 +12,6 @@ export function Picker() {
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ text: string; level: "info" | "err" } | null>(null);
   const router = useRouter();
-  const isAdmin = useIsAdmin();
   // Chapters already marked finished by any account (key "BOOK_N").
   const [finished, setFinished] = useState<Map<string, FinishedChapter>>(new Map());
   useEffect(() => {
@@ -44,8 +42,8 @@ export function Picker() {
 
   const currentBook = filteredBooks.find((b) => b.code === book);
   const done = book ? finished.get(`${book}_${chapter}`) : undefined;
-  // Finished by someone else → no duplicate work (admins may still open it).
-  const blocked = Boolean(done && !done.mine && isAdmin !== true);
+  // Finished by someone else → no duplicate work, for every account.
+  const blocked = Boolean(done && !done.mine);
 
   async function openEditor() {
     if (!book || !chapter) return;

@@ -74,6 +74,8 @@ export default function EditorPage({ params }: { params: Params }) {
   const [finished, setFinished] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [goingNext, setGoingNext] = useState(false);
+  // Set when another account already marked this chapter finished.
+  const [finishedByOther, setFinishedByOther] = useState<string | null>(null);
   // Non-null when a split was refused for breaking the 3–15s rule; drives the
   // blocking popup. The value is which bound was violated.
   const [sizeError, setSizeError] = useState<"too_short" | "too_long" | null>(null);
@@ -101,6 +103,15 @@ export default function EditorPage({ params }: { params: Params }) {
         return;
       }
       setChapter(chap);
+      api
+        .getFinishedChapters()
+        .then((list) => {
+          const other = list.find(
+            (f) => f.book === detail.session.book && f.chapter === detail.session.chapter && !f.mine
+          );
+          setFinishedByOther(other ? other.by : null);
+        })
+        .catch(() => {});
 
       // Recover offline work: if a local draft survived a reload and the
       // server is behind it (the autosave never reached the server), restore
@@ -708,6 +719,16 @@ export default function EditorPage({ params }: { params: Params }) {
         </div>
       </header>
 
+      {finishedByOther && (
+        <div
+          role="alert"
+          data-testid="finished-by-other"
+          className="border-b border-warn/40 bg-warn/15 px-3 py-2 text-sm md:px-5"
+        >
+          ⚠️ Ce chapitre a déjà été fini par <strong>{finishedByOther}</strong>. Inutile de le refaire : passe
+          au chapitre suivant avec « Suivant ▶ ».
+        </div>
+      )}
       <div className="flex flex-col flex-1 min-h-0 lg:grid lg:grid-cols-[1fr_480px] lg:grid-rows-[auto_1fr]">
         <section className="lg:col-start-1 lg:row-start-1 border-b border-border bg-panel px-2 py-2 md:p-4">
           {chapter && (
