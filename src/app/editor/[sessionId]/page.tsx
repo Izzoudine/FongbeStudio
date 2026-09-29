@@ -76,6 +76,8 @@ export default function EditorPage({ params }: { params: Params }) {
   const [goingNext, setGoingNext] = useState(false);
   // Set when another account already marked this chapter finished.
   const [finishedByOther, setFinishedByOther] = useState<string | null>(null);
+  // Set when another account is also working on this chapter (not finished).
+  const [busyByOther, setBusyByOther] = useState<string | null>(null);
   // Non-null when a split was refused for breaking the 3–15s rule; drives the
   // blocking popup. The value is which bound was violated.
   const [sizeError, setSizeError] = useState<"too_short" | "too_long" | null>(null);
@@ -109,7 +111,8 @@ export default function EditorPage({ params }: { params: Params }) {
           const other = list.find(
             (f) => f.book === detail.session.book && f.chapter === detail.session.chapter && !f.mine
           );
-          setFinishedByOther(other ? other.by : null);
+          setFinishedByOther(other?.state === "finished" ? other.by : null);
+          setBusyByOther(other?.state === "in_progress" ? other.by : null);
         })
         .catch(() => {});
 
@@ -422,6 +425,7 @@ export default function EditorPage({ params }: { params: Params }) {
       await autosave.flush();
       const [catalog, done] = await Promise.all([api.getCatalog(), api.getFinishedChapters()]);
       // Chapters someone else already finished are skipped (no duplicate work).
+      // …and those another account is working on.
       const taken = new Set(done.filter((f) => !f.mine).map((f) => `${f.book}_${f.chapter}`));
       let i = catalog.findIndex((b) => b.code === chapter.book);
       if (i < 0) throw new Error("livre introuvable dans le catalogue");
@@ -443,7 +447,7 @@ export default function EditorPage({ params }: { params: Params }) {
         if (!taken.has(`${book}_${num}`)) break;
         skipped += 1;
       }
-      if (skipped > 0) push(`${skipped} chapitre(s) déjà fini(s) par d'autres sauté(s)`, "ok");
+      if (skipped > 0) push(`${skipped} chapitre(s) déjà pris par d'autres sauté(s)`, "ok");
       push(`Préparation de ${book} ${num}…`, "ok");
       await api.getChapter(book, num);
       for (let k = 0; k < 60; k++) {
@@ -719,6 +723,16 @@ export default function EditorPage({ params }: { params: Params }) {
         </div>
       </header>
 
+      {busyByOther && !finishedByOther && (
+        <div
+          role="alert"
+          data-testid="busy-by-other"
+          className="border-b border-warn/40 bg-warn/15 px-3 py-2 text-sm md:px-5"
+        >
+          🟡 <strong>{busyByOther}</strong> travaille aussi sur ce chapitre. Mets-vous d&apos;accord pour ne pas
+          le faire en double, ou passe au suivant avec « Suivant ▶ ».
+        </div>
+      )}
       {finishedByOther && (
         <div
           role="alert"

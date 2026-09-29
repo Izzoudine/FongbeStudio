@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { relativeTimeFrom } from "@/lib/format";
 import type { CatalogEntry, FinishedChapter, Testament } from "@/lib/types";
 
 export function Picker() {
@@ -43,7 +44,9 @@ export function Picker() {
   const currentBook = filteredBooks.find((b) => b.code === book);
   const done = book ? finished.get(`${book}_${chapter}`) : undefined;
   // Finished by someone else → no duplicate work, for every account.
-  const blocked = Boolean(done && !done.mine);
+  // In progress elsewhere → shown as a warning only (an abandoned chapter
+  // must not stay locked forever).
+  const blocked = Boolean(done && done.state === "finished" && !done.mine);
 
   async function openEditor() {
     if (!book || !chapter) return;
@@ -131,7 +134,11 @@ export function Picker() {
           >
             {Array.from({ length: currentBook?.chapters ?? 0 }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
-                {finished.has(`${book}_${n}`) ? `${n} ✅` : n}
+                {(() => {
+                  const f = finished.get(`${book}_${n}`);
+                  if (!f) return n;
+                  return f.state === "finished" ? `${n} ✅` : `${n} 🟡`;
+                })()}
               </option>
             ))}
           </select>
@@ -148,8 +155,10 @@ export function Picker() {
           {loading ? "…" : "Ouvrir l'éditeur"}
         </button>
         {done && !msg && (
-          <span className={blocked ? "text-warn text-sm" : "text-muted text-sm"} data-testid="finished-note">
-            ✅ {done.mine ? "Tu as déjà fini ce chapitre." : `Déjà fini par ${done.by}${blocked ? " — choisis un autre chapitre." : "."}`}
+          <span className={blocked || done.state === "in_progress" ? "text-warn text-sm" : "text-muted text-sm"} data-testid="finished-note">
+            {done.state === "in_progress"
+              ? `🟡 En cours chez ${done.by} (activité ${relativeTimeFrom(done.updated_at)}) — mieux vaut en choisir un autre.`
+              : `✅ ${done.mine ? "Tu as déjà fini ce chapitre." : `Déjà fini par ${done.by} — choisis un autre chapitre.`}`}
           </span>
         )}
         {msg && (

@@ -116,7 +116,7 @@ describe("<Picker />", () => {
 
   it("marks a chapter finished by someone else and blocks opening it", async () => {
     vi.spyOn(api, "getFinishedChapters").mockResolvedValue([
-      { book: "GEN", chapter: 1, by: "transcriptor2", mine: false },
+      { book: "GEN", chapter: 1, by: "transcriptor2", mine: false, state: "finished", updated_at: "2026-09-29T10:00:00+00:00" },
     ]);
     render(<Picker />);
     expect(await screen.findByTestId("finished-note")).toHaveTextContent("Déjà fini par transcriptor2");
@@ -127,10 +127,21 @@ describe("<Picker />", () => {
 
   it("still lets the author reopen a chapter they finished", async () => {
     vi.spyOn(api, "getFinishedChapters").mockResolvedValue([
-      { book: "GEN", chapter: 1, by: "moi", mine: true },
+      { book: "GEN", chapter: 1, by: "moi", mine: true, state: "finished", updated_at: "2026-09-29T10:00:00+00:00" },
     ]);
     render(<Picker />);
     expect(await screen.findByTestId("finished-note")).toHaveTextContent("Tu as déjà fini ce chapitre");
     expect(screen.getByRole("button", { name: /Ouvrir l'éditeur/ })).toBeEnabled();
+  });
+
+  it("shows a chapter another account is working on, without blocking it", async () => {
+    vi.spyOn(api, "getFinishedChapters").mockResolvedValue([
+      { book: "GEN", chapter: 1, by: "transciptor", mine: false, state: "in_progress", updated_at: new Date().toISOString() },
+    ]);
+    render(<Picker />);
+    expect(await screen.findByTestId("finished-note")).toHaveTextContent("En cours chez transciptor");
+    expect(screen.getByRole("button", { name: /Ouvrir l'éditeur/ })).toBeEnabled();
+    const opt = [...(await screen.findByLabelText("chapter")).querySelectorAll("option")][0];
+    expect(opt.textContent).toContain("🟡");
   });
 });

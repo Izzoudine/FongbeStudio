@@ -327,4 +327,8 @@ export interface FinishedChapter {
   by: string;
   /** Finished by the current account. */
   mine: boolean;
+  /** "finished" = marked Fini; "in_progress" = started by another account. */
+  state: "finished" | "in_progress";
+  /** Last activity (ISO). */
+  updated_at: string;
 }
