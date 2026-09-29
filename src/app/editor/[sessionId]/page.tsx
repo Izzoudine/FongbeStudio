@@ -354,7 +354,7 @@ export default function EditorPage({ params }: { params: Params }) {
         return;
       }
       if (e.key === " ") { e.preventDefault(); wsControl.current?.playPause(); }
-      else if (e.key === "s" || e.key === "S") { handleSplit(); }
+      else if (e.key === "s" || e.key === "S" || e.key === "w" || e.key === "W") { handleSplit(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); skipBy(e.shiftKey ? -1 : -5); }
       else if (e.key === "ArrowRight") { e.preventDefault(); skipBy(e.shiftKey ? 1 : 5); }
     };
@@ -728,7 +728,7 @@ export default function EditorPage({ params }: { params: Params }) {
                   type="button"
                   onClick={handleSplit}
                   aria-label="Découper au curseur"
-                  title="Découper ici (S)"
+                  title="Découper ici (S ou W)"
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-border bg-transparent text-base hover:bg-panel2"
                 >
                   <span aria-hidden>✂️</span>
@@ -787,7 +787,8 @@ export default function EditorPage({ params }: { params: Params }) {
             </summary>
             <p className="mb-2 text-xs text-muted">
               Double-clique sur le dernier mot du passage (ou sélectionne-le), puis appuie sur{" "}
-              <kbd className="rounded border border-border px-1">S</kbd> : le segment est créé avec ce texte.
+              <kbd className="rounded border border-border px-1">S</kbd> ou{" "}
+              <kbd className="rounded border border-border px-1">W</kbd> : le segment est créé avec ce texte.
               Le texte déjà attribué est grisé.
             </p>
             <pre ref={textRef} onDoubleClick={handleTextDoubleClick} className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[55vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
