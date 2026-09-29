@@ -339,7 +339,15 @@ export default function EditorPage({ params }: { params: Params }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName;
-      if (tag === "TEXTAREA" || tag === "INPUT") return;
+      const isCut = e.key === "s" || e.key === "S" || e.key === "w" || e.key === "W";
+      // A live selection in the chapter text means the transcriber is working
+      // there: S/W must cut even if the keyboard focus was left in a segment
+      // textarea (selecting text doesn't always move the focus).
+      const sel = window.getSelection();
+      const selectingChapter =
+        !!sel && !sel.isCollapsed && !!textRef.current?.contains(sel.anchorNode);
+      if ((tag === "TEXTAREA" || tag === "INPUT") && !(isCut && selectingChapter)) return;
+      if (isCut && selectingChapter) e.preventDefault(); // never type the letter
       // While the size popup is up, swallow the transport shortcuts; any of
       // Escape / Enter / Space just dismisses it.
       if (confirmClear) {
@@ -354,7 +362,7 @@ export default function EditorPage({ params }: { params: Params }) {
         return;
       }
       if (e.key === " ") { e.preventDefault(); wsControl.current?.playPause(); }
-      else if (e.key === "s" || e.key === "S" || e.key === "w" || e.key === "W") { handleSplit(); }
+      else if (isCut) { handleSplit(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); skipBy(e.shiftKey ? -1 : -5); }
       else if (e.key === "ArrowRight") { e.preventDefault(); skipBy(e.shiftKey ? 1 : 5); }
     };
@@ -791,7 +799,15 @@ export default function EditorPage({ params }: { params: Params }) {
               <kbd className="rounded border border-border px-1">W</kbd> : le segment est créé avec ce texte.
               Le texte déjà attribué est grisé.
             </p>
-            <pre ref={textRef} onDoubleClick={handleTextDoubleClick} className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[55vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
+            <pre
+              ref={textRef}
+              onDoubleClick={handleTextDoubleClick}
+              onMouseDown={() => {
+                // Leave any segment textarea so the S/W/Space shortcuts reach the editor.
+                const a = document.activeElement as HTMLElement | null;
+                if (a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT")) a.blur();
+              }}
+              className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed select-text max-h-[55vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
               {chapter ? (
                 <ChapterText text={chapterText} segmentTexts={segmentTexts} />
               ) : (
