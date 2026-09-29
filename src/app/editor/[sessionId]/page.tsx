@@ -347,7 +347,9 @@ export default function EditorPage({ params }: { params: Params }) {
       const selectingChapter =
         !!sel && !sel.isCollapsed && !!textRef.current?.contains(sel.anchorNode);
       if ((tag === "TEXTAREA" || tag === "INPUT") && !(isCut && selectingChapter)) return;
-      if (isCut && selectingChapter) e.preventDefault(); // never type the letter
+      // From here on the key is ours: keep the browser (quick find / "search
+      // as you type") and extensions from also acting on it.
+      const claim = () => { e.preventDefault(); e.stopImmediatePropagation(); };
       // While the size popup is up, swallow the transport shortcuts; any of
       // Escape / Enter / Space just dismisses it.
       if (confirmClear) {
@@ -361,13 +363,16 @@ export default function EditorPage({ params }: { params: Params }) {
         }
         return;
       }
-      if (e.key === " ") { e.preventDefault(); wsControl.current?.playPause(); }
-      else if (isCut) { handleSplit(); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); skipBy(e.shiftKey ? -1 : -5); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); skipBy(e.shiftKey ? 1 : 5); }
+      if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser shortcuts alone
+      if (e.key === " ") { claim(); wsControl.current?.playPause(); }
+      else if (isCut) { claim(); handleSplit(); }
+      else if (e.key === "ArrowLeft") { claim(); skipBy(e.shiftKey ? -1 : -5); }
+      else if (e.key === "ArrowRight") { claim(); skipBy(e.shiftKey ? 1 : 5); }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Capture phase: we run before anything else on the page (and before
+    // extensions listening on document), so S/W can't be stolen.
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
   }, [handleSplit, skipBy, sizeError, confirmClear]);
 
   // Beforeunload warning — we can't sendBeacon because the Authorization
