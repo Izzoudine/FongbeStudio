@@ -114,13 +114,13 @@ describe("<Picker />", () => {
     expect(pushMock).not.toHaveBeenCalled();
   });
 
-  it("marks a chapter finished by someone else and blocks opening it", async () => {
+  it("marks a chapter finished by someone else without blocking it", async () => {
     vi.spyOn(api, "getFinishedChapters").mockResolvedValue([
       { book: "GEN", chapter: 1, by: "transcriptor2", mine: false, state: "finished", updated_at: "2026-09-29T10:00:00+00:00" },
     ]);
     render(<Picker />);
-    expect(await screen.findByTestId("finished-note")).toHaveTextContent("Déjà fini par transcriptor2");
-    expect(screen.getByRole("button", { name: /Ouvrir l'éditeur/ })).toBeDisabled();
+    expect(await screen.findByTestId("finished-note")).toHaveTextContent("Déjà fait par transcriptor2");
+    expect(screen.getByRole("button", { name: /Ouvrir l'éditeur/ })).toBeEnabled();
     const opt = [...(await screen.findByLabelText("chapter")).querySelectorAll("option")][0];
     expect(opt.textContent).toContain("✅");
   });

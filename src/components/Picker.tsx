@@ -43,10 +43,9 @@ export function Picker() {
 
   const currentBook = filteredBooks.find((b) => b.code === book);
   const done = book ? finished.get(`${book}_${chapter}`) : undefined;
-  // Finished by someone else → no duplicate work, for every account.
-  // In progress elsewhere → shown as a warning only (an abandoned chapter
-  // must not stay locked forever).
-  const blocked = Boolean(done && done.state === "finished" && !done.mine);
+  // Already taken (finished or in progress) by another account: shown as a
+  // warning, never blocked — the transcriber decides.
+  const taken = Boolean(done && !done.mine);
 
   async function openEditor() {
     if (!book || !chapter) return;
@@ -148,17 +147,17 @@ export function Picker() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          disabled={!book || loading || blocked}
+          disabled={!book || loading}
           onClick={openEditor}
           className="inline-flex min-h-11 items-center rounded bg-accent px-4 py-2.5 font-semibold text-black hover:bg-accent2 hover:text-white disabled:opacity-50"
         >
           {loading ? "…" : "Ouvrir l'éditeur"}
         </button>
         {done && !msg && (
-          <span className={blocked || done.state === "in_progress" ? "text-warn text-sm" : "text-muted text-sm"} data-testid="finished-note">
+          <span className={taken ? "text-warn text-sm" : "text-muted text-sm"} data-testid="finished-note">
             {done.state === "in_progress"
               ? `🟡 En cours chez ${done.by} (activité ${relativeTimeFrom(done.updated_at)}) — mieux vaut en choisir un autre.`
-              : `✅ ${done.mine ? "Tu as déjà fini ce chapitre." : `Déjà fini par ${done.by} — choisis un autre chapitre.`}`}
+              : `✅ ${done.mine ? "Tu as déjà fini ce chapitre." : `Déjà fait par ${done.by}.`}`}
           </span>
         )}
         {msg && (
