@@ -1,5 +1,6 @@
 import { createClient } from "./supabase/client";
 import type {
+  FinishedChapter,
   MyFinished,
   Progress,
   AdminActivity,
@@ -98,6 +99,10 @@ const jsonHeaders = { "Content-Type": "application/json" };
 export const api = {
   async getCatalog(): Promise<CatalogEntry[]> {
     return handle(await authedFetch("/api/catalog"));
+  },
+
+  async getFinishedChapters(): Promise<FinishedChapter[]> {
+    return handle(await authedFetch("/api/finished-chapters"));
   },
 
   async getChapter(book: string, chapter: number): Promise<ChapterResponse> {

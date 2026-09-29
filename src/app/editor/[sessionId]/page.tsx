@@ -409,18 +409,30 @@ export default function EditorPage({ params }: { params: Params }) {
     setGoingNext(true);
     try {
       await autosave.flush();
-      const catalog = await api.getCatalog();
-      const i = catalog.findIndex((b) => b.code === chapter.book);
+      const [catalog, done] = await Promise.all([api.getCatalog(), api.getFinishedChapters()]);
+      // Chapters someone else already finished are skipped (no duplicate work).
+      const taken = new Set(done.filter((f) => !f.mine).map((f) => `${f.book}_${f.chapter}`));
+      let i = catalog.findIndex((b) => b.code === chapter.book);
+      if (i < 0) throw new Error("livre introuvable dans le catalogue");
       let book = chapter.book;
-      let num = chapter.chapter + 1;
-      if (i < 0 || num > catalog[i].chapters) {
-        if (i < 0 || i + 1 >= catalog.length) {
-          push("C'était le dernier chapitre", "ok");
-          return;
+      let num = chapter.chapter;
+      let skipped = 0;
+      for (;;) {
+        num += 1;
+        if (num > catalog[i].chapters) {
+          i += 1;
+          if (i >= catalog.length) {
+            push("Plus de chapitre libre après celui-ci", "ok");
+            setGoingNext(false);
+            return;
+          }
+          book = catalog[i].code;
+          num = 1;
         }
-        book = catalog[i + 1].code;
-        num = 1;
+        if (!taken.has(`${book}_${num}`)) break;
+        skipped += 1;
       }
+      if (skipped > 0) push(`${skipped} chapitre(s) déjà fini(s) par d'autres sauté(s)`, "ok");
       push(`Préparation de ${book} ${num}…`, "ok");
       await api.getChapter(book, num);
       for (let k = 0; k < 60; k++) {

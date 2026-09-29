@@ -319,3 +319,12 @@ export interface MyFinished {
     chapters: { session_id: string; book: string; chapter: number; hours: number; segments: number }[];
   }[];
 }
+
+export interface FinishedChapter {
+  book: string;
+  chapter: number;
+  /** Short name of the account that marked it finished. */
+  by: string;
+  /** Finished by the current account. */
+  mine: boolean;
+}

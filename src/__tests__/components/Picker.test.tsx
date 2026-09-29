@@ -10,6 +10,9 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
 
+let isAdminMock: boolean | null = false;
+vi.mock("@/hooks/useRole", () => ({ useIsAdmin: () => isAdminMock }));
+
 const sampleCatalog: CatalogEntry[] = [
   { code: "GEN", name: "Bǐbɛ́mɛ (Genèse)", chapters: 50, testament: "OT" },
   { code: "EXO", name: "Tíntɔ́n (Exode)", chapters: 40, testament: "OT" },
@@ -20,6 +23,8 @@ const sampleCatalog: CatalogEntry[] = [
 beforeEach(() => {
   pushMock.mockReset();
   vi.spyOn(api, "getCatalog").mockResolvedValue(sampleCatalog);
+  vi.spyOn(api, "getFinishedChapters").mockResolvedValue([]);
+  isAdminMock = false;
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -107,5 +112,25 @@ describe("<Picker />", () => {
       expect(screen.getByText(/Erreur.*bible\.com down/)).toBeInTheDocument()
     );
     expect(pushMock).not.toHaveBeenCalled();
+  });
+
+  it("marks a chapter finished by someone else and blocks opening it", async () => {
+    vi.spyOn(api, "getFinishedChapters").mockResolvedValue([
+      { book: "GEN", chapter: 1, by: "transcriptor2", mine: false },
+    ]);
+    render(<Picker />);
+    expect(await screen.findByTestId("finished-note")).toHaveTextContent("Déjà fini par transcriptor2");
+    expect(screen.getByRole("button", { name: /Ouvrir l'éditeur/ })).toBeDisabled();
+    const opt = [...(await screen.findByLabelText("chapter")).querySelectorAll("option")][0];
+    expect(opt.textContent).toContain("✅");
+  });
+
+  it("still lets the author reopen a chapter they finished", async () => {
+    vi.spyOn(api, "getFinishedChapters").mockResolvedValue([
+      { book: "GEN", chapter: 1, by: "moi", mine: true },
+    ]);
+    render(<Picker />);
+    expect(await screen.findByTestId("finished-note")).toHaveTextContent("Tu as déjà fini ce chapitre");
+    expect(screen.getByRole("button", { name: /Ouvrir l'éditeur/ })).toBeEnabled();
   });
 });

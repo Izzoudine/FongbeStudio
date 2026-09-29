@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
-import type { CatalogEntry, Testament } from "@/lib/types";
+import type { CatalogEntry, FinishedChapter, Testament } from "@/lib/types";
+import { useIsAdmin } from "@/hooks/useRole";
 
 export function Picker() {
   const [catalog, setCatalog] = useState<CatalogEntry[]>([]);
@@ -12,6 +13,15 @@ export function Picker() {
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ text: string; level: "info" | "err" } | null>(null);
   const router = useRouter();
+  const isAdmin = useIsAdmin();
+  // Chapters already marked finished by any account (key "BOOK_N").
+  const [finished, setFinished] = useState<Map<string, FinishedChapter>>(new Map());
+  useEffect(() => {
+    api
+      .getFinishedChapters()
+      .then((list) => setFinished(new Map(list.map((f) => [`${f.book}_${f.chapter}`, f]))))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     api.getCatalog().then((c) => {
@@ -33,6 +43,9 @@ export function Picker() {
   }, [filteredBooks, book]);
 
   const currentBook = filteredBooks.find((b) => b.code === book);
+  const done = book ? finished.get(`${book}_${chapter}`) : undefined;
+  // Finished by someone else → no duplicate work (admins may still open it).
+  const blocked = Boolean(done && !done.mine && isAdmin !== true);
 
   async function openEditor() {
     if (!book || !chapter) return;
@@ -119,7 +132,9 @@ export function Picker() {
             className="min-h-11 rounded border border-border bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"
           >
             {Array.from({ length: currentBook?.chapters ?? 0 }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={n}>{n}</option>
+              <option key={n} value={n}>
+                {finished.has(`${book}_${n}`) ? `${n} ✅` : n}
+              </option>
             ))}
           </select>
         </label>
@@ -128,12 +143,17 @@ export function Picker() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          disabled={!book || loading}
+          disabled={!book || loading || blocked}
           onClick={openEditor}
           className="inline-flex min-h-11 items-center rounded bg-accent px-4 py-2.5 font-semibold text-black hover:bg-accent2 hover:text-white disabled:opacity-50"
         >
           {loading ? "…" : "Ouvrir l'éditeur"}
         </button>
+        {done && !msg && (
+          <span className={blocked ? "text-warn text-sm" : "text-muted text-sm"} data-testid="finished-note">
+            ✅ {done.mine ? "Tu as déjà fini ce chapitre." : `Déjà fini par ${done.by}${blocked ? " — choisis un autre chapitre." : "."}`}
+          </span>
+        )}
         {msg && (
           <span className={msg.level === "err" ? "text-err text-sm" : "text-muted text-sm"}>
             {msg.text}
