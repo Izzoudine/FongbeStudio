@@ -170,7 +170,7 @@ export default function DownloadPage() {
             aria-label="book"
             value={book}
             onChange={(e) => setBook(e.target.value)}
-            className="min-h-11 rounded border border-border bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"
+            className="min-h-11 rounded border border-control bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"
           >
             {books.map((b) => (
               <option key={b.code} value={b.code}>{b.code} — {b.name}</option>

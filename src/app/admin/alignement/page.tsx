@@ -138,7 +138,7 @@ export default function AlignementPage() {
           <label className="flex items-center gap-2 text-sm">
             <span>Chapitre&nbsp;:</span>
             <select aria-label="chapitre" value={sel} onChange={(e) => setSel(e.target.value)}
-              className="min-h-11 rounded border border-border bg-panel2 px-2.5 py-2 text-base sm:text-sm">
+              className="min-h-11 rounded border border-control bg-panel2 px-2.5 py-2 text-base sm:text-sm">
               {chapters.map((c) => (
                 <option key={`${c.book}/${c.chapter}`} value={`${c.book}/${c.chapter}`}>
                   {c.book} {c.chapter} — {c.n_segments} segments · score {c.mean_score}
@@ -211,7 +211,7 @@ export default function AlignementPage() {
                       value={s.text}
                       onClick={(e) => e.stopPropagation()}
                       onChange={(e) => onText(s.idx, e.target.value)}
-                      className="mt-1.5 w-full min-h-[44px] resize-y rounded border border-border bg-panel2 px-2 py-1.5 text-base leading-snug font-sans outline-none focus:border-accent sm:text-sm"
+                      className="mt-1.5 w-full min-h-[44px] resize-y rounded border border-control bg-panel2 px-2 py-1.5 text-base leading-snug font-sans outline-none focus:border-accent sm:text-sm"
                     />
                   </div>
                 );

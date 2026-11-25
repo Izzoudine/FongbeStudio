@@ -89,7 +89,7 @@ export function SegmentRow({ segment, onPlay, onPlayFromEnd, onTextChange, onDel
         placeholder="Coller le texte correspondant…"
         value={segment.text}
         onChange={(e) => onTextChange(e.target.value)}
-        className="order-last w-full min-h-[48px] resize-y rounded border border-border bg-panel2 px-2 py-1.5 text-base leading-snug font-sans outline-none focus:border-accent sm:order-none sm:text-sm"
+        className="order-last w-full min-h-[48px] resize-y rounded border border-control bg-panel2 px-2 py-1.5 text-base leading-snug font-sans outline-none focus:border-accent sm:order-none sm:text-sm"
       />
 
       <button

@@ -116,7 +116,7 @@ export function Picker() {
             aria-label="book"
             value={book}
             onChange={(e) => { setBook(e.target.value); setChapter(1); }}
-            className="min-h-11 rounded border border-border bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"
+            className="min-h-11 rounded border border-control bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"
           >
             {filteredBooks.map((b) => (
               <option key={b.code} value={b.code}>{b.code} — {b.name}</option>
@@ -129,7 +129,7 @@ export function Picker() {
             aria-label="chapter"
             value={chapter}
             onChange={(e) => setChapter(parseInt(e.target.value, 10))}
-            className="min-h-11 rounded border border-border bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"
+            className="min-h-11 rounded border border-control bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"
           >
             {Array.from({ length: currentBook?.chapters ?? 0 }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>

@@ -629,7 +629,7 @@ export default function EditorPage({ params }: { params: Params }) {
                 type="button"
                 onClick={handleClearAll}
                 data-testid="confirm-clear"
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded bg-err px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded bg-err px-4 py-2.5 text-sm font-semibold text-bg hover:opacity-90"
               >
                 Tout supprimer
               </button>

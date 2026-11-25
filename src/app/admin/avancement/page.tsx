@@ -77,7 +77,7 @@ export default function ProgressPage() {
               type="date"
               value={since}
               onChange={(e) => setSince(e.target.value)}
-              className="min-h-11 rounded border border-border bg-panel2 px-3 py-2 text-sm"
+              className="min-h-11 rounded border border-control bg-panel2 px-3 py-2 text-sm"
             />
           </label>
           {since && (

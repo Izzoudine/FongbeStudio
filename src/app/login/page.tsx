@@ -50,7 +50,7 @@ function LoginForm() {
             inputMode="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="min-h-11 rounded border border-border bg-panel2 px-3 py-2.5 text-base outline-none focus:border-accent sm:text-sm"
+            className="min-h-11 rounded border border-control bg-panel2 px-3 py-2.5 text-base outline-none focus:border-accent sm:text-sm"
           />
         </label>
 
@@ -62,7 +62,7 @@ function LoginForm() {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="min-h-11 rounded border border-border bg-panel2 px-3 py-2.5 text-base outline-none focus:border-accent sm:text-sm"
+            className="min-h-11 rounded border border-control bg-panel2 px-3 py-2.5 text-base outline-none focus:border-accent sm:text-sm"
           />
         </label>
 
