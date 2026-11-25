@@ -27,11 +27,10 @@ export function UserMenu() {
 
   return (
     <div className="flex items-center gap-2 text-xs">
-      <span
-        className="hidden max-w-[160px] truncate text-muted md:inline"
-        title={email}
-        aria-label="Utilisateur connecté"
-      >
+      <span className="hidden max-w-[160px] truncate text-muted md:inline" title={email}>
+        {/* aria-label is ignored on a span without a role (WCAG 4.1.2): the
+            context is given as screen-reader-only text instead. */}
+        <span className="sr-only">Connecté en tant que </span>
         {email}
       </span>
       <button
