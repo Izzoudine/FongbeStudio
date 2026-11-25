@@ -113,7 +113,6 @@ export function Picker() {
         <label className="flex-1 flex flex-col gap-1.5 min-w-0">
           <span className="text-sm">Livre ({filteredBooks.length})</span>
           <select
-            aria-label="book"
             value={book}
             onChange={(e) => { setBook(e.target.value); setChapter(1); }}
             className="min-h-11 rounded border border-control bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"
@@ -126,7 +125,6 @@ export function Picker() {
         <label className="flex flex-col gap-1.5 sm:w-32">
           <span className="text-sm">Chapitre</span>
           <select
-            aria-label="chapter"
             value={chapter}
             onChange={(e) => setChapter(parseInt(e.target.value, 10))}
             className="min-h-11 rounded border border-control bg-panel2 px-2.5 py-2.5 text-base sm:text-sm"

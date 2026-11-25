@@ -43,7 +43,7 @@ export default function AdminPage() {
     <main className="min-h-[100dvh]">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-3 py-2.5 sm:px-4 sm:py-3 md:px-5">
         <h1 className="min-w-0 flex-1 truncate text-sm font-semibold m-0 md:text-base">
-          🛠️ Espace admin
+          <span aria-hidden="true">🛠️</span> Espace admin
         </h1>
         <div className="flex items-center gap-1.5 sm:gap-2 md:gap-4">
           <Link
@@ -62,7 +62,7 @@ export default function AdminPage() {
         {/* Competition shortcut */}
         <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="m-0 text-base font-semibold">🏆 Compétition</h2>
+            <h2 className="m-0 text-base font-semibold"><span aria-hidden="true">🏆</span> Compétition</h2>
             <p className="mt-1 text-sm text-muted">Classement des transcripteurs depuis le point de départ + suivi par jour.</p>
           </div>
           <Link
@@ -76,7 +76,7 @@ export default function AdminPage() {
         {/* Progress shortcut */}
         <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="m-0 text-base font-semibold">⏱️ Avancement</h2>
+            <h2 className="m-0 text-base font-semibold"><span aria-hidden="true">⏱️</span> Avancement</h2>
             <p className="mt-1 text-sm text-muted">Heures transcrites des chapitres finis, tous comptes, depuis une date.</p>
           </div>
           <Link
@@ -90,7 +90,7 @@ export default function AdminPage() {
         {/* Alignment prototype shortcut */}
         <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="m-0 text-base font-semibold">🧪 Alignement auto <span className="text-muted text-xs font-normal">(prototype)</span></h2>
+            <h2 className="m-0 text-base font-semibold"><span aria-hidden="true">🧪</span> Alignement auto <span className="text-muted text-xs font-normal">(prototype)</span></h2>
             <p className="mt-1 text-sm text-muted">Segments proposés automatiquement (alignement forcé) à vérifier — n&apos;affecte pas l&apos;éditeur.</p>
           </div>
           <Link
@@ -104,7 +104,7 @@ export default function AdminPage() {
         {/* Download shortcut */}
         <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="m-0 text-base font-semibold">📥 Téléchargement par livre</h2>
+            <h2 className="m-0 text-base font-semibold"><span aria-hidden="true">📥</span> Téléchargement par livre</h2>
             <p className="mt-1 text-sm text-muted">Exporter un livre complet (tous les transcripteurs agrégés).</p>
           </div>
           <Link
@@ -118,7 +118,7 @@ export default function AdminPage() {
         {/* Versions management shortcut */}
         <section className="rounded-xl border border-border bg-panel p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="m-0 text-base font-semibold">🗂️ Versions de chapitres</h2>
+            <h2 className="m-0 text-base font-semibold"><span aria-hidden="true">🗂️</span> Versions de chapitres</h2>
             <p className="mt-1 text-sm text-muted">Voir et supprimer les chapitres ayant plusieurs versions.</p>
           </div>
           <Link

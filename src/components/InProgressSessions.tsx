@@ -74,13 +74,13 @@ export function InProgressSessions() {
       className="mx-auto mt-4 w-[min(100%-1.5rem,42rem)] rounded-xl border border-border bg-panel p-3 md:mt-6 md:p-4"
     >
       <h2 className="mb-3 text-xs uppercase tracking-wider text-muted">
-        📚 Mes chapitres ({sessions.length})
+        <span aria-hidden="true">📚</span> Mes chapitres ({sessions.length})
       </h2>
 
       {active.length > 0 && (
         <div className="mb-4 last:mb-0">
           <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-accent">
-            🕘 En cours ({active.length})
+            <span aria-hidden="true">🕘</span> En cours ({active.length})
           </h3>
           <ul className="flex flex-col gap-2">
             {active.map((s) => (
@@ -93,7 +93,7 @@ export function InProgressSessions() {
       {exported.length > 0 && (
         <div className="mb-4 last:mb-0">
           <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ok">
-            ✅ Exportés ({exported.length})
+            <span aria-hidden="true">✅</span> Exportés ({exported.length})
           </h3>
           <ul className="flex flex-col gap-2">
             {exported.map((s) => (

@@ -27,7 +27,7 @@ export function SegmentRow({ segment, onPlay, onPlayFromEnd, onTextChange, onDel
       data-idx={segment.idx}
       className="flex flex-wrap items-start gap-2 rounded-md border border-border bg-panel p-2.5 mb-2 sm:grid sm:grid-cols-[40px_190px_1fr_44px] sm:gap-3"
     >
-      <div className="font-mono text-xs text-muted pt-2 sm:text-sm" aria-label="segment-index">
+      <div className="font-mono text-xs text-muted pt-2 sm:text-sm" data-testid="segment-index">
         #{String(segment.idx).padStart(3, "0")}
       </div>
 
@@ -64,7 +64,7 @@ export function SegmentRow({ segment, onPlay, onPlayFromEnd, onTextChange, onDel
             {fmtMs(segment.start_ms)} → {fmtMs(segment.end_ms)}
           </button>
         )}
-        <span className="font-mono text-[11px] text-muted" aria-label="segment-duration">
+        <span className="font-mono text-[11px] text-muted" data-testid="segment-duration">
           durée {fmtDurationMs(segment.end_ms - segment.start_ms)}
         </span>
         {onNudge && (
@@ -85,7 +85,7 @@ export function SegmentRow({ segment, onPlay, onPlayFromEnd, onTextChange, onDel
       </div>
 
       <textarea
-        aria-label={`segment-${segment.idx}-text`}
+        aria-label={`Texte du segment ${segment.idx}`}
         placeholder="Coller le texte correspondant…"
         value={segment.text}
         onChange={(e) => onTextChange(e.target.value)}
@@ -95,7 +95,7 @@ export function SegmentRow({ segment, onPlay, onPlayFromEnd, onTextChange, onDel
       <button
         type="button"
         onClick={onDelete}
-        aria-label="delete-segment"
+        aria-label={`Supprimer le segment ${segment.idx}`}
         className="ml-auto flex h-11 w-11 items-center justify-center rounded text-muted text-xl hover:bg-panel2 hover:text-err sm:ml-0"
       >
         ×

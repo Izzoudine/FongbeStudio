@@ -55,7 +55,7 @@ export default function ProgressPage() {
   return (
     <main className="min-h-[100dvh]">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-3 py-2.5 sm:px-4 sm:py-3 md:px-5">
-        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold m-0 md:text-base">⏱️ Avancement</h1>
+        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold m-0 md:text-base"><span aria-hidden="true">⏱️</span> Avancement</h1>
         <div className="flex items-center gap-1.5 sm:gap-2 md:gap-4">
           <Link
             href="/admin"

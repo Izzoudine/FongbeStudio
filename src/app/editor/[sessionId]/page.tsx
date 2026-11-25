@@ -240,7 +240,12 @@ export default function EditorPage({ params }: { params: Params }) {
       if (res.code === "too_short" || res.code === "too_long") {
         setSizeError(res.code);
       } else {
-        push(res.reason ?? "split refusé", "err");
+        // Shown in French: the page is lang="fr" (WCAG 3.1.2).
+        const message =
+          res.code === "out_of_range" ? "Le curseur est en dehors de l'audio"
+          : res.code === "before_last" ? "Le curseur doit être après le dernier segment"
+          : "Découpe refusée";
+        push(message, "err");
       }
       return;
     }
@@ -681,7 +686,7 @@ export default function EditorPage({ params }: { params: Params }) {
           that's slow to load. */}
       <header className="relative z-[60] flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-3 py-2.5 sm:px-4 sm:py-3 md:px-5">
         <h1 className="min-w-0 flex-1 basis-full truncate text-sm font-semibold m-0 sm:basis-auto md:text-base">
-          📖 {chapter?.title ?? "Chargement…"}
+          <span aria-hidden="true">📖</span> {chapter?.title ?? "Chargement…"}
         </h1>
         <div className="flex items-center gap-1.5 sm:gap-2 md:gap-4">
           <span

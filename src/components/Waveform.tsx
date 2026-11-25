@@ -178,5 +178,12 @@ export function Waveform({
 
   // touch-pan-y: lets the user vertically scroll the page by swiping over the
   // waveform, while horizontal touches still drag/resize regions and seek.
-  return <div ref={containerRef} className="rounded-md bg-panel2 touch-pan-y" />;
+  return (
+    <div
+      ref={containerRef}
+      role="group"
+      aria-label="Forme d'onde du chapitre — Espace : lecture ou pause, flèches : avancer ou reculer, S : découper"
+      className="rounded-md bg-panel2 touch-pan-y"
+    />
+  );
 }

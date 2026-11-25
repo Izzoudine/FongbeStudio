@@ -33,7 +33,7 @@ afterEach(() => {
 describe("<Picker />", () => {
   it("shows only OT books initially, switches to NT on tab click", async () => {
     render(<Picker />);
-    const bookSelect = await screen.findByLabelText("book");
+    const bookSelect = await screen.findByLabelText(/^Livre/);
     await waitFor(() => {
       const opts = [...bookSelect.querySelectorAll("option")].map((o) => o.value);
       expect(opts).toEqual(["GEN", "EXO"]);
@@ -48,10 +48,10 @@ describe("<Picker />", () => {
 
   it("resets chapter to 1 when the book changes", async () => {
     render(<Picker />);
-    const bookSelect = await screen.findByLabelText("book") as HTMLSelectElement;
+    const bookSelect = await screen.findByLabelText(/^Livre/) as HTMLSelectElement;
     await waitFor(() => expect(bookSelect.value).toBe("GEN"));
 
-    const chapterSelect = screen.getByLabelText("chapter") as HTMLSelectElement;
+    const chapterSelect = screen.getByLabelText("Chapitre") as HTMLSelectElement;
     await userEvent.selectOptions(chapterSelect, "5");
     expect(chapterSelect.value).toBe("5");
 
@@ -61,8 +61,8 @@ describe("<Picker />", () => {
 
   it("populates the chapter select with the book's chapter count", async () => {
     render(<Picker />);
-    await screen.findByLabelText("book");
-    const chapterSelect = screen.getByLabelText("chapter") as HTMLSelectElement;
+    await screen.findByLabelText(/^Livre/);
+    const chapterSelect = screen.getByLabelText("Chapitre") as HTMLSelectElement;
     await waitFor(() => {
       expect(chapterSelect.querySelectorAll("option")).toHaveLength(50);
     });
@@ -81,7 +81,7 @@ describe("<Picker />", () => {
     });
 
     render(<Picker />);
-    await screen.findByLabelText("book");
+    await screen.findByLabelText(/^Livre/);
 
     await userEvent.click(screen.getByRole("button", { name: /Ouvrir l'éditeur/ }));
 
@@ -105,7 +105,7 @@ describe("<Picker />", () => {
     });
 
     render(<Picker />);
-    await screen.findByLabelText("book");
+    await screen.findByLabelText(/^Livre/);
     await userEvent.click(screen.getByRole("button", { name: /Ouvrir l'éditeur/ }));
 
     await waitFor(() =>
@@ -121,7 +121,7 @@ describe("<Picker />", () => {
     render(<Picker />);
     expect(await screen.findByTestId("finished-note")).toHaveTextContent("Déjà fait par transcriptor2");
     expect(screen.getByRole("button", { name: /Ouvrir l'éditeur/ })).toBeEnabled();
-    const opt = [...(await screen.findByLabelText("chapter")).querySelectorAll("option")][0];
+    const opt = [...(await screen.findByLabelText("Chapitre")).querySelectorAll("option")][0];
     expect(opt.textContent).toContain("✅");
   });
 
@@ -141,7 +141,7 @@ describe("<Picker />", () => {
     render(<Picker />);
     expect(await screen.findByTestId("finished-note")).toHaveTextContent("En cours chez transciptor");
     expect(screen.getByRole("button", { name: /Ouvrir l'éditeur/ })).toBeEnabled();
-    const opt = [...(await screen.findByLabelText("chapter")).querySelectorAll("option")][0];
+    const opt = [...(await screen.findByLabelText("Chapitre")).querySelectorAll("option")][0];
     expect(opt.textContent).toContain("🟡");
   });
 });

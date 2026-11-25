@@ -15,9 +15,9 @@ describe("<SegmentRow />", () => {
         onDelete={vi.fn()}
       />
     );
-    expect(screen.getByLabelText("segment-index")).toHaveTextContent("#001");
+    expect(screen.getByTestId("segment-index")).toHaveTextContent("#001");
     expect(screen.getByRole("button", { name: /0:00\.000.*0:03\.500/ })).toBeInTheDocument();
-    expect(screen.getByLabelText("segment-1-text")).toHaveValue("bonjour");
+    expect(screen.getByLabelText("Texte du segment 1")).toHaveValue("bonjour");
   });
 
   it("shows the segment duration (end - start)", () => {
@@ -29,7 +29,7 @@ describe("<SegmentRow />", () => {
         onDelete={vi.fn()}
       />
     );
-    expect(screen.getByLabelText("segment-duration")).toHaveTextContent("2.500 s");
+    expect(screen.getByTestId("segment-duration")).toHaveTextContent("2.500 s");
   });
 
   it("fires onPlay when the time range is clicked", async () => {
@@ -51,7 +51,7 @@ describe("<SegmentRow />", () => {
         onDelete={vi.fn()}
       />
     );
-    await userEvent.type(screen.getByLabelText("segment-1-text"), "ab");
+    await userEvent.type(screen.getByLabelText("Texte du segment 1"), "ab");
     expect(onTextChange).toHaveBeenCalledTimes(2);
     expect(onTextChange).toHaveBeenLastCalledWith("b");
   });
@@ -61,7 +61,7 @@ describe("<SegmentRow />", () => {
     render(
       <SegmentRow segment={base} onPlay={vi.fn()} onTextChange={vi.fn()} onDelete={onDelete} />
     );
-    await userEvent.click(screen.getByLabelText("delete-segment"));
+    await userEvent.click(screen.getByLabelText("Supprimer le segment 1"));
     expect(onDelete).toHaveBeenCalledOnce();
   });
 

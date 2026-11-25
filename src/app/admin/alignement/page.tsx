@@ -114,7 +114,7 @@ export default function AlignementPage() {
     <main className="min-h-[100dvh]">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel px-3 py-2.5 sm:px-4 sm:py-3 md:px-5">
         <h1 className="min-w-0 flex-1 truncate text-sm font-semibold m-0 md:text-base">
-          🧪 Alignement automatique <span className="text-muted font-normal">(prototype)</span>
+          <span aria-hidden="true">🧪</span> Alignement automatique <span className="text-muted font-normal">(prototype)</span>
         </h1>
         <div className="flex items-center gap-1.5 sm:gap-2 md:gap-4">
           <Link href="/admin" className="inline-flex min-h-11 items-center gap-1.5 rounded border border-border px-2.5 py-2 text-sm hover:bg-panel2 sm:px-3">
@@ -207,7 +207,7 @@ export default function AlignementPage() {
                     </div>
 
                     <textarea
-                      aria-label={`segment-${s.idx}-text`}
+                      aria-label={`Texte du segment ${s.idx}`}
                       value={s.text}
                       onClick={(e) => e.stopPropagation()}
                       onChange={(e) => onText(s.idx, e.target.value)}

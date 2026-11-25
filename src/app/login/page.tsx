@@ -35,7 +35,7 @@ function LoginForm() {
         className="w-full max-w-sm rounded-xl border border-border bg-panel p-5 space-y-4 sm:p-6"
       >
         <div>
-          <h1 className="text-xl font-semibold">📖 Fongbe Dataset Studio</h1>
+          <h1 className="text-xl font-semibold"><span aria-hidden="true">📖</span> Fongbe Dataset Studio</h1>
           <p className="text-sm text-muted mt-1">
             Connexion transcripteur. Les comptes sont créés par l&apos;administrateur.
           </p>
