@@ -10,6 +10,7 @@ import { Waveform, type WaveformControl } from "@/components/Waveform";
 import { SegmentRow } from "@/components/SegmentRow";
 import { ChapterText, nextTextStart, offsetIn, selectRange } from "@/components/ChapterText";
 import { useAutosave } from "@/hooks/useAutosave";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useToast } from "@/components/Toast";
 import { UserMenu } from "@/components/UserMenu";
 
@@ -88,6 +89,8 @@ export default function EditorPage({ params }: { params: Params }) {
   // The chapter text panel — a selection inside it is pasted into the segment
   // created by the S shortcut.
   const textRef = useRef<HTMLPreElement>(null);
+  const sizeDialogRef = useRef<HTMLDivElement>(null);
+  const clearDialogRef = useRef<HTMLDivElement>(null);
   // Becomes true once the initial server load has settled — gates the
   // localStorage mirror so we never persist before we've hydrated.
   const [hydrated, setHydrated] = useState(false);
@@ -361,6 +364,16 @@ export default function EditorPage({ params }: { params: Params }) {
       const selectingChapter =
         !!sel && !sel.isCollapsed && !!textRef.current?.contains(sel.anchorNode);
       if ((tag === "TEXTAREA" || tag === "INPUT") && !(isCut && selectingChapter)) return;
+      // Space on a focused control (button, link, list…) must activate that
+      // control, as everywhere else on the web (WCAG 2.1.1). Play/pause stays
+      // on Space when the focus is on the page or the waveform.
+      if (
+        e.key === " " &&
+        !sizeError &&
+        (e.target as HTMLElement).closest?.(
+          'button, a[href], select, summary, [role="button"], [role="tab"], [role="checkbox"], [role="switch"]',
+        )
+      ) return;
       // From here on the key is ours: keep the browser (quick find / "search
       // as you type") and extensions from also acting on it.
       const claim = () => { e.preventDefault(); e.stopImmediatePropagation(); };
@@ -388,6 +401,10 @@ export default function EditorPage({ params }: { params: Params }) {
     window.addEventListener("keydown", onKey, { capture: true });
     return () => window.removeEventListener("keydown", onKey, { capture: true });
   }, [handleSplit, skipBy, sizeError, confirmClear]);
+
+  // Modal dialogs keep the keyboard focus inside them (WCAG 2.4.3).
+  useFocusTrap(sizeDialogRef, !!sizeError);
+  useFocusTrap(clearDialogRef, confirmClear);
 
   // Beforeunload warning — we can't sendBeacon because the Authorization
   // header isn't supported on beacons. Best effort: warn the user.
@@ -549,6 +566,7 @@ export default function EditorPage({ params }: { params: Params }) {
           onClick={() => setSizeError(null)}
         >
           <div
+            ref={sizeDialogRef}
             className="w-[min(380px,90vw)] rounded-2xl border border-border bg-panel p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -586,6 +604,7 @@ export default function EditorPage({ params }: { params: Params }) {
           onClick={() => setConfirmClear(false)}
         >
           <div
+            ref={clearDialogRef}
             className="w-[min(380px,90vw)] rounded-2xl border border-border bg-panel p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
