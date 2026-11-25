@@ -52,6 +52,28 @@ describe("<ToastProvider />", () => {
     expect(screen.getByTestId("toast").className).toContain("border-err");
   });
 
+  it("annonce les messages dans des zones live présentes dès le départ (WCAG 4.1.3)", () => {
+    render(
+      <ToastProvider>
+        <Trigger text="Segment créé" level="ok" />
+        <Trigger text="Chevauche le segment suivant" level="err" />
+      </ToastProvider>
+    );
+    const polite = screen.getByRole("status");
+    const alert = screen.getByRole("alert");
+    expect(polite).toHaveAttribute("aria-live", "polite");
+    expect(alert).toHaveAttribute("aria-live", "assertive");
+    expect(polite).toBeEmptyDOMElement();
+
+    const [ok, err] = screen.getAllByText("show");
+    fireEvent.click(ok);
+    expect(polite).toHaveTextContent("Segment créé");
+    fireEvent.click(err);
+    expect(alert).toHaveTextContent("Chevauche le segment suivant");
+    // the visual stack is hidden from screen readers so nothing is read twice
+    expect(screen.getAllByTestId("toast")[0].parentElement).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("useToast throws when used outside a provider", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Trigger text="x" />)).toThrow(/useToast must be used within/);

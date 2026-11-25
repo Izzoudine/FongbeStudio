@@ -693,10 +693,15 @@ export default function EditorPage({ params }: { params: Params }) {
             className={`font-mono text-xs ${saveClass}`}
             data-testid="autosave-status"
             title={saveLabel[autosave.state]}
-            aria-label={saveLabel[autosave.state]}
           >
-            <span className="sm:hidden">{saveLabel[autosave.state].slice(0, 1)}</span>
-            <span className="hidden sm:inline">{saveLabel[autosave.state]}</span>
+            <span className="sm:hidden" aria-hidden="true">{saveLabel[autosave.state].slice(0, 1)}</span>
+            <span className="hidden sm:inline" aria-hidden="true">{saveLabel[autosave.state]}</span>
+            <span className="sr-only">État de la sauvegarde : {saveLabel[autosave.state]}</span>
+          </span>
+          {/* Only the outcomes are announced (WCAG 4.1.3); "modifié" / "sauvegarde…"
+              would be read after every pause in typing. */}
+          <span role="status" aria-live="polite" className="sr-only" data-testid="autosave-live">
+            {autosave.state === "saved" ? "Sauvegardé" : autosave.state === "error" ? "Erreur de sauvegarde" : ""}
           </span>
           <button
             type="button"
