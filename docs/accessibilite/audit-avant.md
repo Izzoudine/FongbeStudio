@@ -56,10 +56,12 @@ Gravité : **majeure** = bloque une tâche pour une partie des utilisateurs ; **
 | A8 | Éditeur | 4.1.3 Messages d'état | Moyenne | L'état de sauvegarde (« ● modifié », « sauvegardé ») est un `span` avec un `aria-label`, sans `aria-live` : les changements ne sont pas annoncés. | `clavier.json` → `editeur.statutSauvegarde` |
 | A9 | Éditeur | 2.1.4 Raccourcis clavier (RGAA 12.11) | Moyenne | Raccourcis à une touche (S, W, Espace, flèches) actifs sur toute la page, sans moyen de les désactiver ou de les modifier. | `clavier.json` → `editeur.raccourciS.segmentCree: true` avec le focus sur la page ; `editor/[sessionId]/page.tsx` l. 353-389 |
 | A10 | Toutes (11) | 2.4.2 Titre de page (RGAA 8.5, 8.6) | Moyenne | Toutes les pages ont le même titre « Fongbe Dataset Studio ». | `clavier.json` → `titrePage` sur chaque page |
-| A11 | Éditeur, Analyse | 1.3.1 Information et relations (RGAA 9.1) | Mineure | Hiérarchie des titres sautée (h1 puis h3). La page Analyse contient 4 titres h4 vides. | Lighthouse `heading-order` (éditeur 98, analyse 98) ; `clavier.json` → `titres` |
+| A11 | Éditeur, Analyse | 1.3.1 Information et relations (RGAA 9.1) | Mineure | Hiérarchie des titres sautée : h1 puis h3, sans h2. | Lighthouse `heading-order` (éditeur 98, analyse 98) ; `clavier.json` → `titres` |
 | A12 | Éditeur | 4.1.2 Nom, rôle, valeur (RGAA 7.1) | Mineure | La forme d'onde n'a ni rôle ni nom accessible. Ses 3 régions et 6 poignées ne sont ni atteignables au clavier ni nommées. Une **alternative clavier existe** : 15 boutons de réglage ±0,2 s et « fin au curseur », donc 2.1.1 est respecté pour cette fonction. | `clavier.json` → `editeur.formeOnde` |
 | A13 | Éditeur | 3.1.2 Langue d'un passage (RGAA 8.7) | Mineure | Certains messages sont en anglais dans une page déclarée en français (« cursor out of range »). | `clavier.json` → notification observée lors d'un essai de découpe hors limites |
 | A14 | Toutes | 1.1.1 Contenu non textuel (RGAA 1.2) | Mineure | Les titres h1/h2 commencent par un émoji décoratif non masqué (« 📖 Bǐbɛ́mɛ 1 », « ⏱️ Avancement »), lu à voix haute par les lecteurs d'écran. | `clavier.json` → `titres` |
+
+> **Erratum (corrigé après le premier commit de ce document).** La première version de A11 signalait aussi « 4 titres h4 vides » sur la page Analyse. C'était une erreur du script de mesure : il lisait `innerText`, qui renvoie une chaîne vide pour un contenu non affiché. Ces 4 titres ont bien un texte (« Top 200 mots par fréquence », « Mots rares… ») ; ils sont dans des blocs `<details>` repliés. Vérifié dans la page avec `textContent` et `checkVisibility()`. Le script lit désormais `textContent` et marque ces titres « (replié) ».
 
 ## 4. Points vérifiés et conformes
 

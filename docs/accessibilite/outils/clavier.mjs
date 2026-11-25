@@ -61,7 +61,9 @@ for (const p of PAGES) {
   const page = await ctx.newPage();
   await page.goto(BASE + p.url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2000);
-  const titres = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((h) => h.tagName + ' ' + h.innerText.trim().slice(0, 40)));
+  // textContent (et non innerText) : un titre dans un <details> replié n'est pas vide,
+  // il est seulement masqué ; on le signale par « (replié) ».
+  const titres = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((h) => h.tagName + ' ' + (h.checkVisibility() ? '' : '(replié) ') + h.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)));
   const titrePage = await page.title();
   const lang = await page.evaluate(() => document.documentElement.lang);
   const t = await parcoursTab(page);
