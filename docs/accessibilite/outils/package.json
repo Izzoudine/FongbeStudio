@@ -1,0 +1,11 @@
+{
+  "name": "fongbe-audit-accessibilite",
+  "private": true,
+  "type": "module",
+  "description": "Outils de mesure d'accessibilite (axe-core, Lighthouse, Playwright avec Edge)",
+  "dependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "lighthouse": "^12.3.0",
+    "playwright": "^1.49.1"
+  }
+}

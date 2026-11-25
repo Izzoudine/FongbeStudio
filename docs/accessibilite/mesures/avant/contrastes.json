@@ -1,0 +1,214 @@
+{
+  "bordures_champs": [
+    {
+      "page": "connexion",
+      "champ": "Email",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    },
+    {
+      "page": "connexion",
+      "champ": "Mot de passe",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    },
+    {
+      "page": "accueil",
+      "champ": "book",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    },
+    {
+      "page": "accueil",
+      "champ": "chapter",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    },
+    {
+      "page": "editeur",
+      "champ": "segment-1-text",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    },
+    {
+      "page": "editeur",
+      "champ": "segment-2-text",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    },
+    {
+      "page": "editeur",
+      "champ": "segment-3-text",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    },
+    {
+      "page": "editeur",
+      "champ": "segment-4-text",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    },
+    {
+      "page": "mon-travail",
+      "champ": "COMPTE\nMoi\compte-test@exemple.invalid",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    },
+    {
+      "page": "mon-travail",
+      "champ": "FINIS DEPUIS LE",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    },
+    {
+      "page": "telechargement",
+      "champ": "book",
+      "bordure": "rgb(42, 47, 58)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 1.26,
+      "conforme": false
+    }
+  ],
+  "couleurs_etat": [
+    {
+      "texte": "text-err",
+      "fond": "bg-bg",
+      "couleur": "rgb(231, 76, 60)",
+      "fondCouleur": "rgba(0, 0, 0, 0)",
+      "contraste": 5.5,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-err",
+      "fond": "bg-panel",
+      "couleur": "rgb(231, 76, 60)",
+      "fondCouleur": "rgb(26, 29, 36)",
+      "contraste": 4.41,
+      "conforme_texte_normal": false
+    },
+    {
+      "texte": "text-err",
+      "fond": "bg-panel2",
+      "couleur": "rgb(231, 76, 60)",
+      "fondCouleur": "rgb(34, 38, 48)",
+      "contraste": 3.96,
+      "conforme_texte_normal": false
+    },
+    {
+      "texte": "text-warn",
+      "fond": "bg-bg",
+      "couleur": "rgb(241, 196, 15)",
+      "fondCouleur": "rgba(0, 0, 0, 0)",
+      "contraste": 12.64,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-warn",
+      "fond": "bg-panel",
+      "couleur": "rgb(241, 196, 15)",
+      "fondCouleur": "rgb(26, 29, 36)",
+      "contraste": 10.15,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-warn",
+      "fond": "bg-panel2",
+      "couleur": "rgb(241, 196, 15)",
+      "fondCouleur": "rgb(34, 38, 48)",
+      "contraste": 9.11,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-ok",
+      "fond": "bg-bg",
+      "couleur": "rgb(88, 214, 141)",
+      "fondCouleur": "rgba(0, 0, 0, 0)",
+      "contraste": 11.42,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-ok",
+      "fond": "bg-panel",
+      "couleur": "rgb(88, 214, 141)",
+      "fondCouleur": "rgb(26, 29, 36)",
+      "contraste": 9.17,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-ok",
+      "fond": "bg-panel2",
+      "couleur": "rgb(88, 214, 141)",
+      "fondCouleur": "rgb(34, 38, 48)",
+      "contraste": 8.23,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-muted",
+      "fond": "bg-bg",
+      "couleur": "rgb(138, 147, 166)",
+      "fondCouleur": "rgba(0, 0, 0, 0)",
+      "contraste": 6.8,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-muted",
+      "fond": "bg-panel",
+      "couleur": "rgb(138, 147, 166)",
+      "fondCouleur": "rgb(26, 29, 36)",
+      "contraste": 5.47,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-muted",
+      "fond": "bg-panel2",
+      "couleur": "rgb(138, 147, 166)",
+      "fondCouleur": "rgb(34, 38, 48)",
+      "contraste": 4.9,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-accent",
+      "fond": "bg-bg",
+      "couleur": "rgb(110, 168, 255)",
+      "fondCouleur": "rgba(0, 0, 0, 0)",
+      "contraste": 8.71,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-accent",
+      "fond": "bg-panel",
+      "couleur": "rgb(110, 168, 255)",
+      "fondCouleur": "rgb(26, 29, 36)",
+      "contraste": 6.99,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-accent",
+      "fond": "bg-panel2",
+      "couleur": "rgb(110, 168, 255)",
+      "fondCouleur": "rgb(34, 38, 48)",
+      "contraste": 6.27,
+      "conforme_texte_normal": true
+    }
+  ]
+}

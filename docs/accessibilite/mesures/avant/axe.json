@@ -1,0 +1,110 @@
+{
+  "phase": "avant",
+  "date": "2026-11-25T13:24:54.720Z",
+  "outil": "axe-core 4.10.3",
+  "pages": [
+    {
+      "page": "connexion",
+      "url": "/login",
+      "violations": [],
+      "total_occurrences": 0,
+      "regles_passees": 20,
+      "a_verifier": 0
+    },
+    {
+      "page": "accueil",
+      "url": "/",
+      "violations": [],
+      "total_occurrences": 0,
+      "regles_passees": 26,
+      "a_verifier": 2
+    },
+    {
+      "page": "editeur",
+      "url": "/editor/871c2016705747a595fe7ea35fdc1f4b",
+      "violations": [],
+      "total_occurrences": 0,
+      "regles_passees": 24,
+      "a_verifier": 2
+    },
+    {
+      "page": "mon-travail",
+      "url": "/mon-travail",
+      "violations": [],
+      "total_occurrences": 0,
+      "regles_passees": 23,
+      "a_verifier": 1
+    },
+    {
+      "page": "telechargement",
+      "url": "/telechargement",
+      "violations": [],
+      "total_occurrences": 0,
+      "regles_passees": 26,
+      "a_verifier": 1
+    },
+    {
+      "page": "analyse",
+      "url": "/analysis",
+      "violations": [],
+      "total_occurrences": 0,
+      "regles_passees": 28,
+      "a_verifier": 2
+    },
+    {
+      "page": "admin",
+      "url": "/admin",
+      "violations": [],
+      "total_occurrences": 0,
+      "regles_passees": 23,
+      "a_verifier": 1
+    },
+    {
+      "page": "admin-avancement",
+      "url": "/admin/avancement",
+      "violations": [],
+      "total_occurrences": 0,
+      "regles_passees": 23,
+      "a_verifier": 2
+    },
+    {
+      "page": "admin-competition",
+      "url": "/admin/competition",
+      "violations": [],
+      "total_occurrences": 0,
+      "regles_passees": 22,
+      "a_verifier": 2
+    },
+    {
+      "page": "admin-versions",
+      "url": "/admin/versions",
+      "violations": [
+        {
+          "regle": "color-contrast",
+          "impact": "serious",
+          "criteres": [
+            "wcag143"
+          ],
+          "description": "Elements must meet minimum color contrast ratio thresholds",
+          "occurrences": 6,
+          "exemples": [
+            "section:nth-child(2) > ul > li:nth-child(1) > .border-err\\/40.hover\\:bg-err\\/10",
+            "section:nth-child(2) > ul > li:nth-child(2) > .border-err\\/40.hover\\:bg-err\\/10",
+            "li:nth-child(3) > .border-err\\/40.hover\\:bg-err\\/10"
+          ]
+        }
+      ],
+      "total_occurrences": 6,
+      "regles_passees": 22,
+      "a_verifier": 2
+    },
+    {
+      "page": "admin-alignement",
+      "url": "/admin/alignement",
+      "violations": [],
+      "total_occurrences": 0,
+      "regles_passees": 22,
+      "a_verifier": 2
+    }
+  ]
+}
