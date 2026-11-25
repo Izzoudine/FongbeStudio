@@ -5,7 +5,8 @@ import { Picker } from "@/components/Picker";
 import { UserMenu } from "@/components/UserMenu";
 import { AdminLink } from "@/components/AdminLink";
 
-export const metadata: Metadata = { title: "Choisir un chapitre" };
+// Root segment: the layout template does not apply here, so the full title is given.
+export const metadata: Metadata = { title: { absolute: "Choisir un chapitre — Fongbe Dataset Studio" } };
 
 export default function HomePage() {
   return (
