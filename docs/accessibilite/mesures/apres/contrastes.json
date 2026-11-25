@@ -1,0 +1,206 @@
+{
+  "bordures_champs": [
+    {
+      "page": "connexion",
+      "champ": "Email",
+      "bordure": "rgb(107, 115, 133)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 3.55,
+      "conforme": true
+    },
+    {
+      "page": "connexion",
+      "champ": "Mot de passe",
+      "bordure": "rgb(107, 115, 133)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 3.55,
+      "conforme": true
+    },
+    {
+      "page": "accueil",
+      "champ": "Livre (39)\nGEN — Bǐbɛ́mɛ (Genè",
+      "bordure": "rgb(107, 115, 133)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 3.55,
+      "conforme": true
+    },
+    {
+      "page": "accueil",
+      "champ": "Chapitre\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n",
+      "bordure": "rgb(107, 115, 133)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 3.55,
+      "conforme": true
+    },
+    {
+      "page": "editeur",
+      "champ": "Texte du segment 1",
+      "bordure": "rgb(107, 115, 133)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 3.55,
+      "conforme": true
+    },
+    {
+      "page": "editeur",
+      "champ": "Texte du segment 2",
+      "bordure": "rgb(107, 115, 133)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 3.55,
+      "conforme": true
+    },
+    {
+      "page": "editeur",
+      "champ": "Texte du segment 3",
+      "bordure": "rgb(107, 115, 133)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 3.55,
+      "conforme": true
+    },
+    {
+      "page": "mon-travail",
+      "champ": "COMPTE\nMoi\compte-test@exemple.invalid",
+      "bordure": "rgb(107, 115, 133)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 3.55,
+      "conforme": true
+    },
+    {
+      "page": "mon-travail",
+      "champ": "FINIS DEPUIS LE",
+      "bordure": "rgb(107, 115, 133)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 3.55,
+      "conforme": true
+    },
+    {
+      "page": "telechargement",
+      "champ": "Livre (39)\nGEN — Bǐbɛ́mɛ (Genè",
+      "bordure": "rgb(107, 115, 133)",
+      "fondAutour": "rgb(26, 29, 36)",
+      "contraste": 3.55,
+      "conforme": true
+    }
+  ],
+  "couleurs_etat": [
+    {
+      "texte": "text-err",
+      "fond": "bg-bg",
+      "couleur": "rgb(255, 107, 94)",
+      "fondCouleur": "rgba(0, 0, 0, 0)",
+      "contraste": 7.52,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-err",
+      "fond": "bg-panel",
+      "couleur": "rgb(255, 107, 94)",
+      "fondCouleur": "rgb(26, 29, 36)",
+      "contraste": 6.04,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-err",
+      "fond": "bg-panel2",
+      "couleur": "rgb(255, 107, 94)",
+      "fondCouleur": "rgb(34, 38, 48)",
+      "contraste": 5.42,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-warn",
+      "fond": "bg-bg",
+      "couleur": "rgb(241, 196, 15)",
+      "fondCouleur": "rgba(0, 0, 0, 0)",
+      "contraste": 12.64,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-warn",
+      "fond": "bg-panel",
+      "couleur": "rgb(241, 196, 15)",
+      "fondCouleur": "rgb(26, 29, 36)",
+      "contraste": 10.15,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-warn",
+      "fond": "bg-panel2",
+      "couleur": "rgb(241, 196, 15)",
+      "fondCouleur": "rgb(34, 38, 48)",
+      "contraste": 9.11,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-ok",
+      "fond": "bg-bg",
+      "couleur": "rgb(88, 214, 141)",
+      "fondCouleur": "rgba(0, 0, 0, 0)",
+      "contraste": 11.42,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-ok",
+      "fond": "bg-panel",
+      "couleur": "rgb(88, 214, 141)",
+      "fondCouleur": "rgb(26, 29, 36)",
+      "contraste": 9.17,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-ok",
+      "fond": "bg-panel2",
+      "couleur": "rgb(88, 214, 141)",
+      "fondCouleur": "rgb(34, 38, 48)",
+      "contraste": 8.23,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-muted",
+      "fond": "bg-bg",
+      "couleur": "rgb(138, 147, 166)",
+      "fondCouleur": "rgba(0, 0, 0, 0)",
+      "contraste": 6.8,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-muted",
+      "fond": "bg-panel",
+      "couleur": "rgb(138, 147, 166)",
+      "fondCouleur": "rgb(26, 29, 36)",
+      "contraste": 5.47,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-muted",
+      "fond": "bg-panel2",
+      "couleur": "rgb(138, 147, 166)",
+      "fondCouleur": "rgb(34, 38, 48)",
+      "contraste": 4.9,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-accent",
+      "fond": "bg-bg",
+      "couleur": "rgb(110, 168, 255)",
+      "fondCouleur": "rgba(0, 0, 0, 0)",
+      "contraste": 8.71,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-accent",
+      "fond": "bg-panel",
+      "couleur": "rgb(110, 168, 255)",
+      "fondCouleur": "rgb(26, 29, 36)",
+      "contraste": 6.99,
+      "conforme_texte_normal": true
+    },
+    {
+      "texte": "text-accent",
+      "fond": "bg-panel2",
+      "couleur": "rgb(110, 168, 255)",
+      "fondCouleur": "rgb(34, 38, 48)",
+      "contraste": 6.27,
+      "conforme_texte_normal": true
+    }
+  ]
+}

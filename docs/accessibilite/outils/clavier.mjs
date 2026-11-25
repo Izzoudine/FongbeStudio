@@ -9,7 +9,8 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, DIR, STATE } from './commun.mjs';
+import { BASE, DIR, STATE, api } from './commun.mjs';
+import { SEGMENTS_TEST } from './preparer-session.mjs';
 import { PAGES } from './pages.mjs';
 
 const phase = process.argv[2] || 'avant';
@@ -75,6 +76,7 @@ for (const p of PAGES) {
 
 // ---------- Éditeur : tests spécifiques ----------
 const ed = PAGES.find((p) => p.slug === 'editeur');
+const SID = ed.url.split('/').pop();
 const ctx = await browser.newContext({ storageState: STATE, viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
 await page.goto(BASE + ed.url, { waitUntil: 'networkidle' });
@@ -102,24 +104,33 @@ E.formeOnde = await page.evaluate(() => {
 });
 E.boutonsReglageClavier = await page.locator('[data-testid="segment-adjust"] button').count();
 
-// b) Espace avec le focus sur un bouton de réglage du segment 2
+// b) Espace avec le focus sur le bouton « Supprimer » du segment 3 (bouton nommé
+//    « delete-segment » avant correction). Cible choisie parce que son action est
+//    toujours acceptée et ne lance pas l'audio : si la lecture démarre, c'est
+//    qu'Espace a été intercepté. (Versions précédentes de ce test : « début plus
+//    tard » du segment 2, refusé par les règles métier même à la souris, puis
+//    « fin plus tard », qui relance volontairement un aperçu audio.)
 const lecture = () => page.evaluate(() => {
   const host = [...document.querySelectorAll('div')].find((d) => d.shadowRoot && d.shadowRoot.querySelector('audio,video'));
   const m = document.querySelector('audio,video') || host?.shadowRoot.querySelector('audio,video');
   return m ? !m.paused : null;
 });
-const ligne2 = page.locator('[data-idx="2"]');
-const bouton = ligne2.locator('[data-testid="segment-adjust"] button').nth(1);
+const bouton = page.locator('[data-idx="3"] button').last();
 const nomBouton = await bouton.getAttribute('aria-label');
-const avant = await ligne2.innerText();
+const lignesAvant = await page.locator('[data-idx]').count();
 const lectureAvant = await lecture();
 await bouton.focus();
 await page.keyboard.press('Space');
 await page.waitForTimeout(800);
-const apres = await ligne2.innerText();
+const lignesApres = await page.locator('[data-idx]').count();
 const lectureApres = await lecture();
-E.espaceSurBouton = { bouton: nomBouton, boutonActive: avant !== apres, lectureAvant, lectureApres, lectureAudioDeclenchee: lectureAvant === false && lectureApres === true };
+E.espaceSurBouton = { bouton: nomBouton, segmentsAvant: lignesAvant, segmentsApres: lignesApres, boutonActive: lignesApres < lignesAvant, lectureAvant, lectureApres, lectureAudioDeclenchee: lectureAvant === false && lectureApres === true };
 if (lectureApres) { await page.evaluate(() => document.activeElement?.blur()); await page.keyboard.press('Space'); await page.waitForTimeout(300); }
+// remise en état des 3 segments de test (base locale) avant la suite
+await page.waitForTimeout(3500); // laisse partir la sauvegarde automatique
+await api('PUT', `/api/session/${SID}/segments`, { segments: SEGMENTS_TEST });
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForTimeout(3000);
 
 // c) dialogue modal : le focus reste-t-il dedans ? On provoque le dialogue
 //    « Durée de segment invalide » : S avec le curseur à 40 s, soit 24,9 s après
@@ -165,7 +176,13 @@ await page.screenshot({ path: path.join(outDir, 'captures', 'editeur-apres-racco
 const t0 = Date.now();
 if (toast) await page.waitForSelector('[data-testid="toast"]', { state: 'detached', timeout: 20000 }).catch(() => {});
 E.raccourciS = { segmentsAvant: nAvant, segmentsApres: nApres, segmentCree: nApres > nAvant };
-E.notification = toast ? { ...toast, dureeAffichage_ms_environ: Date.now() - t0 + 400 } : 'aucune notification observée';
+// Zone live qui contient le texte de la notification, s'il y en a une
+// (role status/alert ou aria-live), y compris une zone visuellement masquée.
+const zoneLive = toast ? await page.evaluate((txt) => {
+  const z = [...document.querySelectorAll('[aria-live],[role="status"],[role="alert"]')].find((n) => n.textContent.includes(txt));
+  return z ? { role: z.getAttribute('role'), aria_live: z.getAttribute('aria-live') } : null;
+}, toast.texte) : null;
+E.notification = toast ? { ...toast, zoneLiveQuiAnnonce: zoneLive, dureeAffichage_ms_environ: Date.now() - t0 + 400 } : 'aucune notification observée';
 
 // d) statut de sauvegarde
 E.statutSauvegarde = await page.evaluate(() => {
@@ -173,8 +190,13 @@ E.statutSauvegarde = await page.evaluate(() => {
   if (!s) return null;
   let n = s, live = null;
   while (n && n !== document.body) { live = live || n.getAttribute('aria-live'); n = n.parentElement; }
-  return { texte: s.innerText, aria_label: s.getAttribute('aria-label'), aria_live: live };
+  const z = document.querySelector('[data-testid="autosave-live"]');
+  return { texte: s.innerText, aria_label: s.getAttribute('aria-label'), aria_live: live,
+    zoneLiveSauvegarde: z ? { role: z.getAttribute('role'), aria_live: z.getAttribute('aria-live') } : null };
 });
+// L'annonce « Sauvegardé » arrive-t-elle après la sauvegarde automatique (3 s) ?
+await page.waitForTimeout(4500);
+E.annonceSauvegarde = await page.evaluate(() => document.querySelector('[data-testid="autosave-live"]')?.textContent ?? null);
 
 // e) libellés ARIA dans les lignes de segment
 E.libellesSegments = await page.evaluate(() => [...new Set([...document.querySelectorAll('[data-idx] [aria-label]')].map((e) => e.tagName.toLowerCase() + '[aria-label="' + e.getAttribute('aria-label') + '"]'))]);

@@ -1,0 +1,911 @@
+{
+  "phase": "avant-controle",
+  "pages": [
+    {
+      "page": "connexion",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 📖 Fongbe Dataset Studio"
+      ],
+      "nbElementsTab": 3,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "input",
+          "nom": "Email",
+          "visible": true,
+          "indicateur": "contour solid 2px rgba(0, 0, 0, 0), bordure"
+        },
+        {
+          "id": "1",
+          "balise": "input",
+          "nom": "Mot de passe",
+          "visible": true,
+          "indicateur": "contour solid 2px rgba(0, 0, 0, 0), bordure"
+        },
+        {
+          "id": "2",
+          "balise": "button",
+          "nom": "Se connecter",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    },
+    {
+      "page": "accueil",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 📖 Fongbe Dataset Studio",
+        "H2 📚 Mes chapitres (1)",
+        "H3 🕘 En cours (1)",
+        "H2 Choisir un sous-chapitre"
+      ],
+      "nbElementsTab": 10,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "a",
+          "nom": "📊 Analyse du corpus",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "1",
+          "balise": "a",
+          "nom": "Mon travail",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "2",
+          "balise": "a",
+          "nom": "Espace admin",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "3",
+          "balise": "button",
+          "nom": "Déconnexion",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "4",
+          "balise": "a",
+          "nom": "GEN · chapitre 1 3 segments · à l'instant →",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "5",
+          "balise": "button",
+          "nom": "Ancien Testament",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "6",
+          "balise": "button",
+          "nom": "Nouveau Testament",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "7",
+          "balise": "select",
+          "nom": "book",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "8",
+          "balise": "select",
+          "nom": "chapter",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "9",
+          "balise": "button",
+          "nom": "Ouvrir l'éditeur",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    },
+    {
+      "page": "editeur",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 📖 Bǐbɛ́mɛ 1",
+        "H3 Segments (3)"
+      ],
+      "nbElementsTab": 38,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "button",
+          "nom": "☐ Marquer fini",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "1",
+          "balise": "button",
+          "nom": "Chapitre suivant",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "2",
+          "balise": "button",
+          "nom": "Télécharger le dataset (ZIP)",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "3",
+          "balise": "a",
+          "nom": "Retour au tableau de bord",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "4",
+          "balise": "button",
+          "nom": "Déconnexion",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "5",
+          "balise": "button",
+          "nom": "Reculer de 5 secondes",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "6",
+          "balise": "button",
+          "nom": "Lecture",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "7",
+          "balise": "button",
+          "nom": "Avancer de 5 secondes",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "8",
+          "balise": "button",
+          "nom": "Découper au curseur",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "9",
+          "balise": "button",
+          "nom": "Effacer tous les segments",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "10",
+          "balise": "button",
+          "nom": "lire depuis le début",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "11",
+          "balise": "button",
+          "nom": "lire depuis la fin",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "12",
+          "balise": "button",
+          "nom": "début plus tôt",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "13",
+          "balise": "button",
+          "nom": "début plus tard",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "14",
+          "balise": "button",
+          "nom": "fin plus tôt",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "15",
+          "balise": "button",
+          "nom": "fin plus tard",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "16",
+          "balise": "button",
+          "nom": "fin au curseur",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "17",
+          "balise": "textarea",
+          "nom": "segment-1-text",
+          "visible": true,
+          "indicateur": "contour solid 2px rgba(0, 0, 0, 0), bordure"
+        },
+        {
+          "id": "18",
+          "balise": "button",
+          "nom": "delete-segment",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "19",
+          "balise": "button",
+          "nom": "lire depuis le début",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "20",
+          "balise": "button",
+          "nom": "lire depuis la fin",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "21",
+          "balise": "button",
+          "nom": "début plus tôt",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "22",
+          "balise": "button",
+          "nom": "début plus tard",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "23",
+          "balise": "button",
+          "nom": "fin plus tôt",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "24",
+          "balise": "button",
+          "nom": "fin plus tard",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "25",
+          "balise": "button",
+          "nom": "fin au curseur",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "26",
+          "balise": "textarea",
+          "nom": "segment-2-text",
+          "visible": true,
+          "indicateur": "contour solid 2px rgba(0, 0, 0, 0), bordure"
+        },
+        {
+          "id": "27",
+          "balise": "button",
+          "nom": "delete-segment",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "28",
+          "balise": "button",
+          "nom": "lire depuis le début",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "29",
+          "balise": "button",
+          "nom": "lire depuis la fin",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "30",
+          "balise": "button",
+          "nom": "début plus tôt",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "31",
+          "balise": "button",
+          "nom": "début plus tard",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "32",
+          "balise": "button",
+          "nom": "fin plus tôt",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "33",
+          "balise": "button",
+          "nom": "fin plus tard",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "34",
+          "balise": "button",
+          "nom": "fin au curseur",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "35",
+          "balise": "textarea",
+          "nom": "segment-3-text",
+          "visible": true,
+          "indicateur": "contour solid 2px rgba(0, 0, 0, 0), bordure"
+        },
+        {
+          "id": "36",
+          "balise": "button",
+          "nom": "delete-segment",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "37",
+          "balise": "summary",
+          "nom": "TEXTE COMPLET",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    },
+    {
+      "page": "mon-travail",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 📋 Mon travail"
+      ],
+      "nbElementsTab": 4,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "a",
+          "nom": "🏠 Accueil",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "1",
+          "balise": "button",
+          "nom": "Déconnexion",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "2",
+          "balise": "select",
+          "nom": "COMPTE Moi compte-test@exemple.invalid",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "3",
+          "balise": "input",
+          "nom": "FINIS DEPUIS LE",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    },
+    {
+      "page": "telechargement",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 📥 Téléchargement par livre",
+        "H2 Exporter un livre complet"
+      ],
+      "nbElementsTab": 6,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "a",
+          "nom": "Retour au tableau de bord",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "1",
+          "balise": "button",
+          "nom": "Déconnexion",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "2",
+          "balise": "button",
+          "nom": "Ancien Testament",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "3",
+          "balise": "button",
+          "nom": "Nouveau Testament",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "4",
+          "balise": "select",
+          "nom": "book",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "5",
+          "balise": "input",
+          "nom": "Nettoyer le texte Enlève les numéros de versets co",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    },
+    {
+      "page": "analyse",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 📊 Analyse du corpus",
+        "H3 Corpus disponible (chapitres déjà téléch",
+        "H3 Livres couverts",
+        "H3 Caractères utilisés (27 lettres uniques)",
+        "H4 Top 40 par fréquence",
+        "H3 Syllabes — structure et fréquence",
+        "H4 Répartition par forme",
+        "H4 Syllabes les plus fréquentes",
+        "H3 Règles de nasalisation",
+        "H3 Patrons syllabiques attendus",
+        "H3 Longueur des phrases (mots par phrase)",
+        "H4 Répartition par taille",
+        "H3 Normalisation du texte pour l'ASR",
+        "H3 Comparaison entre les 2 traductions (bib",
+        "H3 Vocabulaire",
+        "H4 (replié) Top 200 mots par fréquence",
+        "H4 (replié) Incohérences orthographiques — même mot,",
+        "H4 (replié) Mots rares (hapax, 1 seule occurrence) —",
+        "H4 (replié) Mots contenant des lettres hors alphabet"
+      ],
+      "nbElementsTab": 7,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "a",
+          "nom": "Retour au tableau de bord",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "1",
+          "balise": "button",
+          "nom": "Déconnexion",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "2",
+          "balise": "button",
+          "nom": "Lancer le scan",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "3",
+          "balise": "button",
+          "nom": "Ancien Testament",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "4",
+          "balise": "button",
+          "nom": "Nouveau Testament",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "5",
+          "balise": "summary",
+          "nom": "Charger le diff (~10-15s)",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "6",
+          "balise": "summary",
+          "nom": "Charger le vocabulaire (~5-10s)",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    },
+    {
+      "page": "admin",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 🛠️ Espace admin",
+        "H2 🏆 Compétition",
+        "H2 ⏱️ Avancement",
+        "H2 🧪 Alignement auto (prototype)",
+        "H2 📥 Téléchargement par livre",
+        "H2 🗂️ Versions de chapitres",
+        "H2 Total par transcripteur",
+        "H2 Par jour",
+        "H3 mer. 25/11/2026"
+      ],
+      "nbElementsTab": 7,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "a",
+          "nom": "Retour au tableau de bord",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "1",
+          "balise": "button",
+          "nom": "Déconnexion",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "2",
+          "balise": "a",
+          "nom": "Ouvrir →",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "3",
+          "balise": "a",
+          "nom": "Ouvrir →",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "4",
+          "balise": "a",
+          "nom": "Ouvrir →",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "5",
+          "balise": "a",
+          "nom": "Ouvrir →",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "6",
+          "balise": "a",
+          "nom": "Ouvrir →",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    },
+    {
+      "page": "admin-avancement",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 ⏱️ Avancement",
+        "H2 Par transcripteur",
+        "H2 Par jour (heure du Bénin)"
+      ],
+      "nbElementsTab": 4,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "a",
+          "nom": "Retour à l'espace admin",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "1",
+          "balise": "button",
+          "nom": "Déconnexion",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "2",
+          "balise": "input",
+          "nom": "CHAPITRES FINIS DEPUIS LE",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "3",
+          "balise": "summary",
+          "nom": "DÉTAIL DES 0 CHAPITRES",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    },
+    {
+      "page": "admin-competition",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 🏆 Compétition",
+        "H2 Segments par jour (WAT)",
+        "H2 Classement",
+        "H2 Par jour (WAT)",
+        "H3 mer. 25/11/2026"
+      ],
+      "nbElementsTab": 2,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "a",
+          "nom": "Retour à l'espace admin",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "1",
+          "balise": "button",
+          "nom": "Déconnexion",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    },
+    {
+      "page": "admin-versions",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 🗂️ Versions de chapitres",
+        "H2 GEN · chapitre 14 versions",
+        "H2 GEN · chapitre 182 versions"
+      ],
+      "nbElementsTab": 8,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "a",
+          "nom": "← Admin",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "1",
+          "balise": "button",
+          "nom": "Déconnexion",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "2",
+          "balise": "button",
+          "nom": "Supprimer",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "3",
+          "balise": "button",
+          "nom": "Supprimer",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "4",
+          "balise": "button",
+          "nom": "Supprimer",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "5",
+          "balise": "button",
+          "nom": "Supprimer",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "6",
+          "balise": "button",
+          "nom": "Supprimer",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "7",
+          "balise": "button",
+          "nom": "Supprimer",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    },
+    {
+      "page": "admin-alignement",
+      "titrePage": "Fongbe Dataset Studio",
+      "lang": "fr",
+      "titres": [
+        "H1 🧪 Alignement automatique (prototype)",
+        "H2 Texte du chapitre"
+      ],
+      "nbElementsTab": 3,
+      "focusInvisible": 0,
+      "piege": null,
+      "elements": [
+        {
+          "id": "0",
+          "balise": "a",
+          "nom": "← Admin",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "1",
+          "balise": "button",
+          "nom": "Déconnexion",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        },
+        {
+          "id": "2",
+          "balise": "select",
+          "nom": "chapitre",
+          "visible": true,
+          "indicateur": "contour auto 1px rgb(16, 16, 16)"
+        }
+      ]
+    }
+  ],
+  "editeur": {
+    "formeOnde": {
+      "trouvee": true,
+      "conteneur_role": null,
+      "conteneur_aria_label": null,
+      "regions": 3,
+      "regions_focalisables": 0,
+      "regions_avec_nom": 0,
+      "poignees": 6,
+      "poignees_focalisables": 0,
+      "poignees_avec_nom": 0
+    },
+    "boutonsReglageClavier": 15,
+    "espaceSurBouton": {
+      "bouton": "delete-segment",
+      "segmentsAvant": 3,
+      "segmentsApres": 3,
+      "boutonActive": false,
+      "lectureAvant": false,
+      "lectureApres": true,
+      "lectureAudioDeclenchee": true
+    },
+    "dialogueModal": {
+      "focusResteDansDialogue": false,
+      "parcours": [
+        {
+          "dansDialogue": false,
+          "element": "☐\nMarquer fini"
+        },
+        {
+          "dansDialogue": false,
+          "element": "Chapitre suivant"
+        },
+        {
+          "dansDialogue": false,
+          "element": "Télécharger le dataset (ZIP)"
+        },
+        {
+          "dansDialogue": false,
+          "element": "Retour au tableau de bord"
+        }
+      ]
+    },
+    "raccourciS": {
+      "segmentsAvant": 3,
+      "segmentsApres": 4,
+      "segmentCree": true
+    },
+    "notification": {
+      "texte": "Segment créé",
+      "aria_live": null,
+      "role": null,
+      "zoneLiveQuiAnnonce": null,
+      "dureeAffichage_ms_environ": 2669
+    },
+    "statutSauvegarde": {
+      "texte": "● modifié",
+      "aria_label": "● modifié",
+      "aria_live": null,
+      "zoneLiveSauvegarde": null
+    },
+    "annonceSauvegarde": null,
+    "libellesSegments": [
+      "div[aria-label=\"segment-index\"]",
+      "button[aria-label=\"lire depuis le début\"]",
+      "button[aria-label=\"lire depuis la fin\"]",
+      "span[aria-label=\"segment-duration\"]",
+      "button[aria-label=\"début plus tôt\"]",
+      "button[aria-label=\"début plus tard\"]",
+      "button[aria-label=\"fin plus tôt\"]",
+      "button[aria-label=\"fin plus tard\"]",
+      "button[aria-label=\"fin au curseur\"]",
+      "textarea[aria-label=\"segment-1-text\"]",
+      "button[aria-label=\"delete-segment\"]",
+      "textarea[aria-label=\"segment-2-text\"]",
+      "textarea[aria-label=\"segment-3-text\"]",
+      "textarea[aria-label=\"segment-4-text\"]"
+    ]
+  }
+}

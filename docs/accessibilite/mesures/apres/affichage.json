@@ -1,0 +1,233 @@
+[
+  {
+    "page": "connexion",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "connexion",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "connexion",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "accueil",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "accueil",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "accueil",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "editeur",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "editeur",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "editeur",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "mon-travail",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "mon-travail",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "mon-travail",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "telechargement",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "telechargement",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "telechargement",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "analyse",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "analyse",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "analyse",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-avancement",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-avancement",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-avancement",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-competition",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-competition",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-competition",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-versions",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-versions",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-versions",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-alignement",
+    "taille": "bureau",
+    "largeurPage": 1280,
+    "largeurFenetre": 1280,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-alignement",
+    "taille": "zoom200",
+    "largeurPage": 640,
+    "largeurFenetre": 640,
+    "defilementHorizontal": false
+  },
+  {
+    "page": "admin-alignement",
+    "taille": "telephone",
+    "largeurPage": 375,
+    "largeurFenetre": 375,
+    "defilementHorizontal": false
+  }
+]
