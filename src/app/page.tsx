@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { InProgressSessions } from "@/components/InProgressSessions";
 import { Picker } from "@/components/Picker";
 import { UserMenu } from "@/components/UserMenu";
 import { AdminLink } from "@/components/AdminLink";
+
+export const metadata: Metadata = { title: "Choisir un chapitre" };
 
 export default function HomePage() {
   return (

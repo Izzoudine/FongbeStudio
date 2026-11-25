@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Analysis } from "@/components/Analysis";
 import { UserMenu } from "@/components/UserMenu";
+
+export const metadata: Metadata = { title: "Analyse du corpus" };
 
 export default function AnalysisPage() {
   return (

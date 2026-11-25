@@ -407,6 +407,11 @@ export default function EditorPage({ params }: { params: Params }) {
     return () => window.removeEventListener("keydown", onKey, { capture: true });
   }, [handleSplit, skipBy, sizeError, confirmClear]);
 
+  // Page title names the chapter being edited (WCAG 2.4.2).
+  useEffect(() => {
+    if (chapter?.title) document.title = `${chapter.title} — Éditeur — Fongbe Dataset Studio`;
+  }, [chapter?.title]);
+
   // Modal dialogs keep the keyboard focus inside them (WCAG 2.4.3).
   useFocusTrap(sizeDialogRef, !!sizeError);
   useFocusTrap(clearDialogRef, confirmClear);
@@ -851,9 +856,9 @@ export default function EditorPage({ params }: { params: Params }) {
         </section>
 
         <section className="lg:col-start-1 lg:row-start-2 flex-1 overflow-y-auto px-3 py-3 md:px-4 min-h-[240px]">
-          <h3 className="text-xs uppercase tracking-wider text-muted mb-2.5">
+          <h2 className="text-xs uppercase tracking-wider text-muted mb-2.5">
             Segments (<span data-testid="seg-count">{segments.length}</span>)
-          </h3>
+          </h2>
           {segments.map((seg) => (
             <SegmentRow
               key={seg.idx}

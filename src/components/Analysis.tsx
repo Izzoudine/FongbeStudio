@@ -44,9 +44,9 @@ function TranslationDiffPanel({ testament }: { testament: Testament }) {
       </div>
 
       <section>
-        <h4 className="text-xs uppercase text-muted mb-2">
+        <h3 className="text-xs uppercase text-muted mb-2">
           Conflits de lemme — même mot, orthographes différentes entre les 2 sources
-        </h4>
+        </h3>
         <p className="text-xs text-muted mb-3">
           Le signal le plus fiable. Si deux équipes de traducteurs indépendantes écrivent
           un mot différemment, il y a ambiguïté réelle. Souvent une variation tonale légitime,
@@ -97,9 +97,9 @@ function TranslationDiffPanel({ testament }: { testament: Testament }) {
 
       <section className="grid gap-4 md:grid-cols-2">
         <div>
-          <h4 className="text-xs uppercase text-muted mb-2">
+          <h3 className="text-xs uppercase text-muted mb-2">
             Dans bible.com, absent de JW.org — {data.bible_only_total.toLocaleString("fr-FR")}
-          </h4>
+          </h3>
           <p className="text-xs text-muted mb-2">Top 200 par fréquence.</p>
           <div className="flex flex-wrap gap-1 font-mono text-xs">
             {data.bible_only.map(([w, n]) => (
@@ -110,9 +110,9 @@ function TranslationDiffPanel({ testament }: { testament: Testament }) {
           </div>
         </div>
         <div>
-          <h4 className="text-xs uppercase text-muted mb-2">
+          <h3 className="text-xs uppercase text-muted mb-2">
             Dans JW.org, absent de bible.com — {data.jw_only_total.toLocaleString("fr-FR")}
-          </h4>
+          </h3>
           <p className="text-xs text-muted mb-2">Top 200 par fréquence.</p>
           <div className="flex flex-wrap gap-1 font-mono text-xs">
             {data.jw_only.map(([w, n]) => (
@@ -157,7 +157,7 @@ function VocabularyPanel({ testament }: { testament: Testament }) {
       </div>
 
       <section>
-        <h4 className="text-xs uppercase text-muted mb-2">Top 200 mots par fréquence</h4>
+        <h3 className="text-xs uppercase text-muted mb-2">Top 200 mots par fréquence</h3>
         <div className="-mx-3 overflow-x-auto px-3 md:mx-0 md:px-0">
           <div className="grid grid-cols-2 gap-1.5 text-xs sm:grid-cols-3 md:grid-cols-4 font-mono">
             {data.top_words.slice(0, 200).map(([word, n]) => (
@@ -174,9 +174,9 @@ function VocabularyPanel({ testament }: { testament: Testament }) {
       </section>
 
       <section>
-        <h4 className="text-xs uppercase text-muted mb-2">
+        <h3 className="text-xs uppercase text-muted mb-2">
           Incohérences orthographiques — même mot, plusieurs variantes
-        </h4>
+        </h3>
         <p className="text-xs text-muted mb-3">
           Groupes de formes partageant le même squelette une fois les tons enlevés.
           Souvent une variante tonale légitime, parfois une faute de frappe.
@@ -220,9 +220,9 @@ function VocabularyPanel({ testament }: { testament: Testament }) {
 
       <section className="grid gap-4 md:grid-cols-2">
         <div>
-          <h4 className="text-xs uppercase text-muted mb-2">
+          <h3 className="text-xs uppercase text-muted mb-2">
             Mots rares (hapax, 1 seule occurrence) — {data.total_hapaxes.toLocaleString("fr-FR")}
-          </h4>
+          </h3>
           <p className="text-xs text-muted mb-2">
             Premiers 200 affichés. Un hapax dans un corpus de cette taille est suspect
             (typo potentielle) — ou un terme très spécifique (nom propre, emprunt).
@@ -240,9 +240,9 @@ function VocabularyPanel({ testament }: { testament: Testament }) {
         </div>
 
         <div>
-          <h4 className="text-xs uppercase text-muted mb-2">
+          <h3 className="text-xs uppercase text-muted mb-2">
             Mots contenant des lettres hors alphabet FON13
-          </h4>
+          </h3>
           <p className="text-xs text-muted mb-2">
             Q, R, ou autre caractère étranger. Soit un emprunt, soit une faute.
           </p>
@@ -310,7 +310,7 @@ function Card({
       className={`rounded-lg border border-border bg-panel p-3 md:p-4 ${className}`}
       data-testid={testId}
     >
-      <h3 className="mb-3 text-xs uppercase tracking-wider text-muted">{title}</h3>
+      <h2 className="mb-3 text-xs uppercase tracking-wider text-muted">{title}</h2>
       {children}
     </section>
   );
@@ -553,7 +553,7 @@ export function Analysis() {
                   </span>
                 ))}
               </div>
-              <h4 className="text-xs uppercase text-muted mb-2">Top 40 par fréquence</h4>
+              <h3 className="text-xs uppercase text-muted mb-2">Top 40 par fréquence</h3>
               <div className="grid grid-cols-3 gap-1.5 text-xs sm:grid-cols-4 md:grid-cols-5">
                 {charsSorted.map(([ch, n]) => (
                   <div key={ch} className="flex items-center justify-between rounded border border-border bg-panel2 px-2 py-1 font-mono">
@@ -565,7 +565,7 @@ export function Analysis() {
             </Card>
 
             <Card title="Syllabes — structure et fréquence">
-              <h4 className="text-xs uppercase text-muted mb-2">Répartition par forme</h4>
+              <h3 className="text-xs uppercase text-muted mb-2">Répartition par forme</h3>
               <div className="space-y-1.5 mb-4">
                 {shapePercent.map(({ k, v, pct }) => (
                   <div key={k} className="flex items-center gap-2 text-sm">
@@ -582,7 +582,7 @@ export function Analysis() {
                   </div>
                 ))}
               </div>
-              <h4 className="text-xs uppercase text-muted mb-2">Syllabes les plus fréquentes</h4>
+              <h3 className="text-xs uppercase text-muted mb-2">Syllabes les plus fréquentes</h3>
               <div className="flex flex-wrap gap-1.5 font-mono text-xs">
                 {data.top_syllables.slice(0, 20).map(([s, n]) => (
                   <span key={s} className="rounded border border-border bg-panel2 px-2 py-0.5">
@@ -708,7 +708,7 @@ export function Analysis() {
 
                 {data.sentence_length.histogram.length > 0 && (
                   <>
-                    <h4 className="text-xs uppercase text-muted mb-2">Répartition par taille</h4>
+                    <h3 className="text-xs uppercase text-muted mb-2">Répartition par taille</h3>
                     <div className="space-y-1.5">
                       {(() => {
                         const histMax = data.sentence_length.histogram.reduce(
